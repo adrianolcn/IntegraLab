@@ -46,14 +46,14 @@ Variáveis necessárias:
 | `SPRING_DATASOURCE_URL` | Sim | `jdbc:postgresql://db-host:5432/integralab` |
 | `SPRING_DATASOURCE_USERNAME` | Sim | `integralab` |
 | `SPRING_DATASOURCE_PASSWORD` | Sim | `change-me` |
-| `JWT_SECRET` | Sim | string forte com 32+ caracteres |
+| `JWT_SECRET` | Sim | segredo aleatório com pelo menos 32 bytes UTF-8 |
 | `JWT_EXPIRATION` | Sim | `86400000` |
 | `APP_CORS_ALLOWED_ORIGINS` | Sim | `https://app.example.com` |
 
 Observações:
 
-- o backend mantém fallback local para desenvolvimento;
-- em deploy real, use sempre valores explícitos no ambiente;
+- o backend não tem segredo JWT padrão e falha ao iniciar se `JWT_SECRET` estiver ausente ou fraco;
+- gere um segredo independente por ambiente e configure-o no gerenciador de segredos da plataforma;
 - não use `*` em CORS para produção.
 
 ## Variáveis do frontend
@@ -148,7 +148,7 @@ docker run --rm -p 8080:8080 `
   -e SPRING_DATASOURCE_URL=jdbc:postgresql://host:5432/integralab `
   -e SPRING_DATASOURCE_USERNAME=integralab `
   -e SPRING_DATASOURCE_PASSWORD=change-me `
-  -e JWT_SECRET=change-me-32-plus-chars `
+  -e JWT_SECRET=replace-with-a-random-secret-at-least-32-bytes `
   -e JWT_EXPIRATION=86400000 `
   -e APP_CORS_ALLOWED_ORIGINS=https://app.example.com `
   integralab-backend

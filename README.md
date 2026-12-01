@@ -7,7 +7,7 @@
 <br />
 
 ![Java](https://img.shields.io/badge/Java-17-007396?style=for-the-badge&logo=openjdk&logoColor=white)
-![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.x-6DB33F?style=for-the-badge&logo=springboot&logoColor=white)
+![Spring Boot](https://img.shields.io/badge/Spring%20Boot-4.0.6-6DB33F?style=for-the-badge&logo=springboot&logoColor=white)
 ![React](https://img.shields.io/badge/React-19-61DAFB?style=for-the-badge&logo=react&logoColor=111)
 ![TypeScript](https://img.shields.io/badge/TypeScript-Strict-3178C6?style=for-the-badge&logo=typescript&logoColor=white)
 ![Vite](https://img.shields.io/badge/Vite-Frontend-646CFF?style=for-the-badge&logo=vite&logoColor=white)
@@ -359,7 +359,7 @@ O padrão das aulas segue esta lógica:
 | Tecnologia | Uso |
 |---|---|
 | Java 17 | Linguagem principal do backend |
-| Spring Boot 3.x | Framework da API |
+| Spring Boot 4.0.6 | Framework da API |
 | Spring Security | Segurança e autenticação |
 | JWT | Sessões stateless |
 | Spring Data JPA | Persistência |
@@ -378,7 +378,7 @@ O padrão das aulas segue esta lógica:
 | TailwindCSS | Design System |
 | React Router | Rotas |
 | i18next | Internacionalização |
-| React Flow | Visualização de fluxos |
+| `@xyflow/react` | Visualização de fluxos |
 | React Hook Form | Formulários |
 | Zod | Validação |
 
@@ -406,7 +406,7 @@ IntegraLab/
 ├── backend/
 │   ├── src/main/java/com/integralab/
 │   │   ├── auth/
-│   │   ├── catalog/
+│   │   ├── tracks/
 │   │   ├── missions/
 │   │   ├── sandbox/
 │   │   ├── theory/
@@ -421,7 +421,7 @@ IntegraLab/
 │   │   ├── pages/
 │   │   ├── locales/
 │   │   ├── lib/
-│   │   └── styles/
+│   │   └── assets/
 │   │
 │   └── package.json
 │
@@ -456,7 +456,7 @@ IntegraLab/
 Instale:
 
 - Java 17
-- Node.js
+- Node.js 20.19+, 22.13+ ou 24+
 - npm
 - Docker
 - Docker Compose
@@ -467,7 +467,7 @@ Instale:
 ### 1. Clonar o repositório
 
 ```powershell
-git clone https://github.com/SEU_USUARIO/SEU_REPOSITORIO.git
+git clone https://github.com/adrianolcn/IntegraLab.git
 cd IntegraLab
 ```
 
@@ -475,25 +475,35 @@ cd IntegraLab
 
 ### 2. Configurar variáveis de ambiente
 
-Use o `.env.example` como base.
+Copie o `.env.example` para `.env`; o Docker Compose usa os valores `POSTGRES_*` para criar o banco. O Spring Boot não carrega `.env` automaticamente. Gere uma chave para o terminal atual antes de iniciar o backend.
 
-```env
-DATABASE_URL=jdbc:postgresql://localhost:5432/integralab
-POSTGRES_USER=integralab
-POSTGRES_PASSWORD=integralab
-POSTGRES_DB=integralab
-JWT_SECRET=change_me_for_local_development_only
-JWT_EXPIRATION=86400000
-VITE_API_BASE_URL=http://localhost:8080
+```bash
+cp .env.example .env
 ```
 
-> Nunca utilize valores padrão em produção.
+Linux/macOS:
+
+```bash
+export JWT_SECRET="$(openssl rand -hex 32)"
+```
+
+PowerShell:
+
+```powershell
+$rng = [Security.Cryptography.RandomNumberGenerator]::Create()
+$bytes = New-Object byte[] 32
+$rng.GetBytes($bytes)
+$env:JWT_SECRET = [Convert]::ToBase64String($bytes)
+$rng.Dispose()
+```
+
+O backend recusa iniciar sem `JWT_SECRET` com pelo menos 32 bytes. Gere uma chave separada para cada ambiente e nunca reutilize a chave local em produção.
 
 ---
 
 ### 3. Subir o banco de dados
 
-Na raiz do projeto:
+Na raiz do projeto, com `.env` configurado:
 
 ```powershell
 docker compose up -d
@@ -509,10 +519,12 @@ docker ps
 
 ### 4. Rodar o backend
 
-```powershell
+```bash
 cd backend
-.\mvnw.cmd spring-boot:run
+./mvnw spring-boot:run
 ```
+
+No Windows, use `cd backend` e `.\mvnw.cmd spring-boot:run`.
 
 O backend ficará disponível em:
 
@@ -550,11 +562,12 @@ http://localhost:5173
 
 | Variável | Descrição |
 |---|---|
-| `DATABASE_URL` | URL JDBC de conexão com o PostgreSQL |
+| `SPRING_DATASOURCE_URL` | URL JDBC de conexão com o PostgreSQL |
 | `POSTGRES_USER` | Usuário do banco local |
 | `POSTGRES_PASSWORD` | Senha do banco local |
 | `POSTGRES_DB` | Nome do banco local |
 | `JWT_SECRET` | Chave usada para assinar e validar tokens JWT |
+| `APP_CORS_ALLOWED_ORIGINS` | Origens permitidas para chamadas do navegador |
 | `JWT_EXPIRATION` | Tempo de expiração do token em milissegundos |
 | `VITE_API_BASE_URL` | URL base do backend consumida pelo frontend |
 
@@ -603,10 +616,12 @@ docker exec -it integralab-db psql -U integralab -d integralab -c "SELECT versio
 
 ### Backend
 
-```powershell
+```bash
 cd backend
-.\mvnw.cmd clean compile test
+./mvnw clean compile test
 ```
+
+No Windows, use `.\mvnw.cmd clean compile test`.
 
 ### Frontend
 
@@ -758,14 +773,13 @@ Recursos públicos:
 - catálogo;
 - trilhas;
 - aulas teóricas;
+- simulação HTTP controlada do Sandbox;
 - landing page.
 
 Recursos protegidos:
 
 - progresso;
-- missões práticas;
-- sandbox;
-- submissões;
+- conteúdo guiado e submissões de missões;
 - dados do usuário.
 
 O sandbox HTTP é seguro e didático:
@@ -808,8 +822,7 @@ O sandbox HTTP é seguro e didático:
 
 ### Plataforma
 
-- deploy em nuvem;
-- modo demo público;
+- configurar e executar deploy em nuvem;
 - seed avançada;
 - observabilidade;
 - testes end-to-end.

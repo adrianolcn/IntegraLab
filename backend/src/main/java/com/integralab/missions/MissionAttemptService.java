@@ -12,6 +12,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDateTime;
 import java.util.Collections;
 import java.util.List;
+import java.util.Locale;
 import java.util.UUID;
 
 @Service
@@ -24,6 +25,7 @@ public class MissionAttemptService {
     private final XpEventRepository xpEventRepository;
     private final BadgeService badgeService;
     private final com.integralab.tracks.MissionOptionRepository optionRepository;
+    private final MissionAnswerValidator missionAnswerValidator;
 
     public MissionAttemptService(AttemptRepository attemptRepository,
                                  ProgressRepository progressRepository,
@@ -31,7 +33,8 @@ public class MissionAttemptService {
                                  UserRepository userRepository,
                                  XpEventRepository xpEventRepository,
                                  BadgeService badgeService,
-                                 com.integralab.tracks.MissionOptionRepository optionRepository) {
+                                 com.integralab.tracks.MissionOptionRepository optionRepository,
+                                 MissionAnswerValidator missionAnswerValidator) {
         this.attemptRepository = attemptRepository;
         this.progressRepository = progressRepository;
         this.missionRepository = missionRepository;
@@ -39,6 +42,7 @@ public class MissionAttemptService {
         this.xpEventRepository = xpEventRepository;
         this.badgeService = badgeService;
         this.optionRepository = optionRepository;
+        this.missionAnswerValidator = missionAnswerValidator;
     }
 
     @Transactional
@@ -78,28 +82,34 @@ public class MissionAttemptService {
                 break;
             case CONTAINS_KEYWORD:
             case DEBUG_REASONING:
-                String normalizedSubmitted = submitted.toLowerCase();
-                String normalizedExpected = expected.toLowerCase();
-                if (normalizedSubmitted.contains(normalizedExpected)) {
+                String normalizedSubmitted = submitted.toLowerCase(Locale.ROOT);
+                String normalizedExpected = expected.toLowerCase(Locale.ROOT);
+                if (!normalizedExpected.isBlank() && normalizedSubmitted.contains(normalizedExpected)) {
                     isCorrect = true;
                 } else if (mission.getAcceptedAnswers() != null) {
                     String[] accepted = mission.getAcceptedAnswers().split(",");
                     for (String acc : accepted) {
-                        if (normalizedSubmitted.contains(acc.trim().toLowerCase())) {
+                        if (!acc.isBlank() && normalizedSubmitted.contains(acc.trim().toLowerCase(Locale.ROOT))) {
                             isCorrect = true;
                             break;
                         }
                     }
                 }
                 break;
+            case JSON_PATH_EQUALS:
+                isCorrect = missionAnswerValidator.matchesJsonPath(submitted, expected, mission.getAcceptedAnswers());
+                break;
+            case HEADER_EQUALS:
+                isCorrect = missionAnswerValidator.matchesHeader(submitted, expected, mission.getAcceptedAnswers());
+                break;
             case EXACT_NORMALIZED:
             default:
-                if (submitted.equalsIgnoreCase(expected)) {
+                if (!expected.isBlank() && submitted.equalsIgnoreCase(expected)) {
                     isCorrect = true;
                 } else if (mission.getAcceptedAnswers() != null) {
                     String[] accepted = mission.getAcceptedAnswers().split(",");
                     for (String acc : accepted) {
-                        if (submitted.equalsIgnoreCase(acc.trim())) {
+                        if (!acc.isBlank() && submitted.equalsIgnoreCase(acc.trim())) {
                             isCorrect = true;
                             break;
                         }
@@ -118,7 +128,7 @@ public class MissionAttemptService {
         AttemptResultResponse response = new AttemptResultResponse();
         response.setCorrect(isCorrect);
         response.setFeedback(attempt.getFeedback());
-        response.setIdealAnswer(expected);
+        response.setIdealAnswer(mission.getIdealAnswer() != null ? mission.getIdealAnswer() : expected);
         
         if (isCorrect) {
             response.setWhatWasCorrect(List.of(isEn ? "You found the correct answer." : "Você encontrou a resposta certa."));

@@ -1,60 +1,60 @@
-# Guia de Contribuição e Deploy Local
+# Contribuir com o IntegraLab
 
-Bem-vindo(a) ao projeto IntegraLab! O setup do ambiente de desenvolvimento foi pensado para ser rápido, modular e usar o mínimo possível de configurações ocultas.
+## Pré-requisitos
 
-Siga os passos abaixo para contribuir.
+- Java 17
+- Node.js 20.19+ ou 22.13+ e npm
+- Docker Compose
+- PostgreSQL local (subido pelo Compose)
 
-## 1. Clonar o Repositório
-```powershell
-git clone https://github.com/SEU_USUARIO/IntegraLab.git
+## Configuração local
+
+Clone o repositório e suba o banco:
+
+```bash
+git clone https://github.com/adrianolcn/IntegraLab.git
 cd IntegraLab
-```
-
-## 2. Configurar Variáveis de Ambiente
-O projeto precisa de credenciais locais para conectar com o PostgreSQL. Copie o template na raiz:
-```powershell
 cp .env.example .env
-```
-*(No Windows/PowerShell pode usar apenas: `copy .env.example .env`)*. O `JWT_SECRET` fornecido na cópia é seguro apenas para testes.
-
-## 3. Subir o Banco de Dados (Docker)
-Levante o banco de dados via Docker Compose (execute a partir da pasta raiz). O Flyway (ferramenta que cuida do esquema) executará todas as migrações SQL sozinho depois, portanto, nenhuma tabela precisa ser criada manualmente.
-```powershell
 docker compose up -d
 ```
 
-## 4. Rodar o Backend
-Navegue para a pasta `backend` e inicialize o servidor Spring Boot com o Maven Wrapper já incluso:
-```powershell
-cd backend
-.\mvnw spring-boot:run
-```
-O servidor abrirá em `http://localhost:8080` e os endpoints de API estrão disponíveis no prefixo `/api`. O banco de dados será populado na hora se for o primeiro boot.
+O backend exige `JWT_SECRET` com pelo menos 32 bytes. Gere uma chave temporária no terminal antes de executá-lo:
 
-## 5. Rodar o Frontend
-Navegue para a pasta `frontend`. Instale as bibliotecas usando npm e suba o Vite Dev Server:
-```powershell
+```bash
+export JWT_SECRET="$(openssl rand -hex 32)"
+cd backend
+./mvnw spring-boot:run
+```
+
+No PowerShell, use o bloco de geração de chave mostrado no README, atribua o resultado a `$env:JWT_SECRET` e rode `mvnw.cmd spring-boot:run`. Os valores locais do banco estão configurados para `localhost:5432`; use `SPRING_DATASOURCE_URL`, `SPRING_DATASOURCE_USERNAME` e `SPRING_DATASOURCE_PASSWORD` para sobrescrevê-los.
+
+Em outro terminal:
+
+```bash
 cd frontend
-npm install
+npm ci
 npm run dev
 ```
-O servidor de visualização abrirá em `http://localhost:5173`.
 
-## 6. Rodar os Testes
-Seu código precisa passar nos testes unitários e de integração antes de ser submetido via Pull Request.
-Para validar as regras do backend, execute:
-```powershell
+O frontend abre em `http://localhost:5173` e usa `http://localhost:8080` como API no modo de desenvolvimento.
+
+## Validação antes de abrir PR
+
+```bash
 cd backend
-.\mvnw clean compile test
-```
-Para garantir que o TypeScript foi compilado corretamente no frontend:
-```powershell
-cd frontend
+./mvnw clean compile test
+cd ../frontend
+npm ci
+npm run validate:theory
+npm run lint
 npm run build
 ```
 
-## 7. Padrão de Branch e PR
-- Faça as alterações num branch derivado da `master`. Padrão sugerido: `feature/nova-funcionalidade` ou `fix/correcao-bug`.
-- Faça commits pequenos e descritivos.
-- Ao abrir um PR (Pull Request), detalhe os arquivos afetados e certifique-se de que os workflows de CI (`Backend CI` e `Frontend CI`) rodaram com sucesso e retornaram status verde no GitHub.
-- NUNCA envie arquivos temporários, senhas, `.env` ou pastas compiladas (`node_modules`, `target`, `dist`) no seu PR. Nossas regras de `.gitignore` já devem previnir isso por padrão.
+Os workflows `Backend CI` e `Frontend CI` executam essas validações no GitHub Actions. Os testes de integração do backend precisam de PostgreSQL; suba o serviço pelo Docker Compose antes de executá-los localmente.
+
+## Branches e pull requests
+
+- Crie uma branch a partir de `main`, por exemplo `feature/nova-aula` ou `fix/validacao-json`.
+- Mantenha commits pequenos e com mensagens descritivas.
+- Não inclua `.env`, credenciais, `node_modules`, `target` ou `dist`.
+- Descreva o que mudou e confira os dois workflows de CI antes de integrar.

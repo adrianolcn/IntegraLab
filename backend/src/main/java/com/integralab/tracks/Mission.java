@@ -1,5 +1,6 @@
 package com.integralab.tracks;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
@@ -61,6 +62,12 @@ public class Mission {
 
     @Column(name = "accepted_answers", columnDefinition = "TEXT")
     private String acceptedAnswers;
+
+    @Column(name = "ideal_answer", columnDefinition = "TEXT")
+    private String idealAnswer;
+
+    @Column(name = "ideal_answer_en", columnDefinition = "TEXT")
+    private String idealAnswerEn;
 
     @CreationTimestamp
     @Column(name = "created_at", nullable = false, updatable = false)
@@ -133,20 +140,34 @@ public class Mission {
     public MissionType getMissionType() { return missionType; }
     public void setMissionType(MissionType missionType) { this.missionType = missionType; }
 
+    @JsonIgnore
     public String getExpectedAnswer() { return expectedAnswer; }
     public void setExpectedAnswer(String expectedAnswer) { this.expectedAnswer = expectedAnswer; }
 
+    @JsonIgnore
     public String getSuccessFeedback() { return successFeedback; }
     public void setSuccessFeedback(String successFeedback) { this.successFeedback = successFeedback; }
 
+    @JsonIgnore
     public String getErrorFeedback() { return errorFeedback; }
     public void setErrorFeedback(String errorFeedback) { this.errorFeedback = errorFeedback; }
 
     public ValidationStrategy getValidationStrategy() { return validationStrategy; }
     public void setValidationStrategy(ValidationStrategy validationStrategy) { this.validationStrategy = validationStrategy; }
 
+    @JsonIgnore
     public String getAcceptedAnswers() { return acceptedAnswers; }
     public void setAcceptedAnswers(String acceptedAnswers) { this.acceptedAnswers = acceptedAnswers; }
+
+    @JsonIgnore
+    public String getIdealAnswer() {
+        if (currentLocale != null && currentLocale.startsWith("en") && idealAnswerEn != null && !idealAnswerEn.isBlank()) {
+            return idealAnswerEn;
+        }
+        return idealAnswer;
+    }
+    public void setIdealAnswer(String idealAnswer) { this.idealAnswer = idealAnswer; }
+    public void setIdealAnswerEn(String idealAnswerEn) { this.idealAnswerEn = idealAnswerEn; }
 
     public void setLocale(String locale) { this.currentLocale = locale; }
 }

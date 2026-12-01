@@ -100,6 +100,7 @@ export interface Mission {
   xpReward: number;
   status: string;
   missionType: string;
+  validationStrategy?: string;
   successFeedback?: string;
   errorFeedback?: string;
 }

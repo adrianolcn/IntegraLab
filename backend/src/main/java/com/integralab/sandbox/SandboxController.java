@@ -1,7 +1,6 @@
 package com.integralab.sandbox;
 
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -15,7 +14,6 @@ public class SandboxController {
     }
 
     @PostMapping("/request")
-    @PreAuthorize("isAuthenticated()")
     public ResponseEntity<SandboxHttpResponse> executeRequest(@RequestBody SandboxHttpRequest request) {
         SandboxHttpResponse response = sandboxHttpService.processRequest(request);
         return ResponseEntity.ok(response);

@@ -8,10 +8,10 @@
 - **Gamificação Simples**: Progressão por XP, níveis (levels) e regras para visualização/completude de trilhas.
 - **Camada de Teoria**: Criação de `TheoryLesson`, `ConceptNotes`, `FlowViewer` e players de diagramação de redes em tempo real.
 - **Progresso Interativo**: Rastreamento da visualização das aulas, engine de quizzes imbutidos com notas persistentes e aviso pedagógico pre-missão sem bloqueio hard.
-- **Sandbox Seguro**: Sandbox simulado e determinístico 100% in-browser implementado para treinar os métodos, status e payloads HTTP.
+- **Sandbox Seguro**: Simulação determinística executada pelo backend, sem chamadas externas; o endpoint de simulação é público e pode ser usado sem conta.
+- **Validação Estruturada de Missões**: Validadores de JSONPath simples e de headers HTTP, com missões práticas conectadas ao mesmo formato de requisição do Sandbox.
 
 ## 🔄 Em Andamento
-- **Análise de Lógica Avançada nas Missões**: Implementar submissão com validadores específicos (JSON Path validators, verificadores de estrutura de cabeçalho) acoplados ao Sandbox.
 - **Expansão do Catálogo**: Popular o banco de dados com a trilha "Autenticação Avançada" focando em OAuth2, refresh tokens e cookies HTTP-only.
 
 ## 🚀 Próximos Passos (Futuro)

@@ -43,6 +43,7 @@ class SandboxHttpServiceTest {
         SandboxHttpRequest request = new SandboxHttpRequest();
         request.setMethod("POST");
         request.setPath("/products");
+        request.setHeaders(Map.of("Content-Type", "application/json"));
         request.setBody(Map.of("name", "Test Product"));
         SandboxHttpResponse response = service.processRequest(request);
         assertEquals(201, response.getStatusCode());
@@ -95,10 +96,25 @@ class SandboxHttpServiceTest {
         SandboxHttpRequest request = new SandboxHttpRequest();
         request.setMethod("POST");
         request.setPath("/products");
+        request.setHeaders(Map.of("content-type", "application/json; charset=utf-8"));
         request.setBody(Map.of("description", "No name field"));
         SandboxHttpResponse response = service.processRequest(request);
         assertEquals(422, response.getStatusCode());
         assertEquals("MISSING_REQUIRED_FIELD", response.getMatchedRule());
+    }
+
+    @Test
+    void testPostProductsRejectsUnsupportedContentType() {
+        SandboxHttpRequest request = new SandboxHttpRequest();
+        request.setMethod("POST");
+        request.setPath("/products");
+        request.setHeaders(Map.of("Content-Type", "text/plain"));
+        request.setBody(Map.of("name", "Test Product"));
+
+        SandboxHttpResponse response = service.processRequest(request);
+
+        assertEquals(415, response.getStatusCode());
+        assertEquals("UNSUPPORTED_MEDIA_TYPE", response.getMatchedRule());
     }
 
     @Test
