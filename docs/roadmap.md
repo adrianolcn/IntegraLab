@@ -10,6 +10,7 @@
 - **Progresso Interativo**: Rastreamento da visualização das aulas, engine de quizzes imbutidos com notas persistentes e aviso pedagógico pre-missão sem bloqueio hard.
 - **Sandbox Seguro**: Simulação determinística executada pelo backend, sem chamadas externas; o endpoint de simulação é público e pode ser usado sem conta.
 - **Validação Estruturada de Missões**: Validadores de JSONPath simples e de headers HTTP, com missões práticas conectadas ao mesmo formato de requisição do Sandbox.
+- **Cobertura da Trilha HTTP Inicial**: Os sete módulos têm aula teórica e pelo menos uma missão prática relacionada, com conteúdo e opções em português e inglês.
 
 ## 🔄 Em Andamento
 - **Expansão do Catálogo**: Popular o banco de dados com a trilha "Autenticação Avançada" focando em OAuth2, refresh tokens e cookies HTTP-only.

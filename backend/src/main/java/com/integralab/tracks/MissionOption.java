@@ -22,6 +22,9 @@ public class MissionOption {
     @Column(nullable = false)
     private String label;
 
+    @Column(name = "label_en")
+    private String labelEn;
+
     @Column(nullable = false)
     private String value;
 
@@ -52,8 +55,15 @@ public class MissionOption {
     public void setId(UUID id) { this.id = id; }
     public Mission getMission() { return mission; }
     public void setMission(Mission mission) { this.mission = mission; }
-    public String getLabel() { return label; }
+    public String getLabel() {
+        if (currentLocale != null && currentLocale.startsWith("en") && labelEn != null && !labelEn.isBlank()) {
+            return labelEn;
+        }
+        return label;
+    }
     public void setLabel(String label) { this.label = label; }
+    public String getLabelEn() { return labelEn; }
+    public void setLabelEn(String labelEn) { this.labelEn = labelEn; }
     public String getValue() { return value; }
     public void setValue(String value) { this.value = value; }
 
