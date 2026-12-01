@@ -44,7 +44,11 @@
     "xp": "XP Total",
     "continue_learning": "Continue aprendendo",
     "explore_requestia": "Explorar Requestia",
-    "next_mission": "Próxima missão recomendada"
+    "next_mission": "Próxima missão recomendada",
+    "next_step_error": "Não foi possível carregar o próximo passo.",
+    "retry": "Tentar novamente",
+    "all_done": "Você concluiu todas as etapas desta trilha!",
+    "review_track": "Revisar trilha"
   },
   "requestia": {
     "title": "Mapa de Requestia",
@@ -119,6 +123,24 @@
   "journey": {
     "title": "Jornada de Aprendizado em Requestia",
     "subtitle": "Avance por trilhas progressivas e aprenda como APIs e integrações modernas funcionam por dentro, dos fundamentos de rede aos fluxos assíncronos e sistemas distribuídos.",
+    "loading": "Carregando sua jornada...",
+    "load_error": "Não foi possível carregar a jornada.",
+    "retry": "Tentar novamente",
+    "empty": "Ainda não há módulos disponíveis nesta trilha.",
+    "modules_label": "Módulos da trilha Fundamentos de APIs HTTP",
+    "sign_in_progress": "Entre na sua conta para acompanhar o que já concluiu.",
+    "completed": "Concluído",
+    "in_progress": "Em andamento",
+    "locked": "Bloqueado",
+    "available": "Disponível",
+    "module_number": "Módulo {{number}}",
+    "step_count": "{{completed}} de {{total}} etapas concluídas",
+    "lessons": "aulas",
+    "missions": "missões",
+    "module_progress": "Progresso do módulo",
+    "review_module": "Revisar módulo",
+    "continue_module": "Continuar módulo",
+    "open_module": "Abrir módulo",
     "modules": {
       "1": {
         "title": "Módulo 1 — Fundamentos da Internet",

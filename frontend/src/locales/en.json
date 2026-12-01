@@ -44,7 +44,11 @@
     "xp": "Total XP",
     "continue_learning": "Continue learning",
     "explore_requestia": "Explore Requestia",
-    "next_mission": "Recommended next mission"
+    "next_mission": "Recommended next mission",
+    "next_step_error": "We could not load your next step.",
+    "retry": "Try again",
+    "all_done": "You have completed every step in this track!",
+    "review_track": "Review track"
   },
   "requestia": {
     "title": "Map of Requestia",
@@ -119,6 +123,24 @@
   "journey": {
     "title": "Learning Journey in Requestia",
     "subtitle": "Advance through progressive tracks and learn how modern APIs and integrations work inside, from networking fundamentals to asynchronous flows and distributed systems.",
+    "loading": "Loading your journey...",
+    "load_error": "We could not load the learning journey.",
+    "retry": "Try again",
+    "empty": "There are no modules available in this track yet.",
+    "modules_label": "Modules in the HTTP API Fundamentals track",
+    "sign_in_progress": "Sign in to keep track of what you have completed.",
+    "completed": "Completed",
+    "in_progress": "In progress",
+    "locked": "Locked",
+    "available": "Available",
+    "module_number": "Module {{number}}",
+    "step_count": "{{completed}} of {{total}} steps completed",
+    "lessons": "lessons",
+    "missions": "missions",
+    "module_progress": "Module progress",
+    "review_module": "Review module",
+    "continue_module": "Continue module",
+    "open_module": "Open module",
     "modules": {
       "1": {
         "title": "Module 1 — Internet Fundamentals",
