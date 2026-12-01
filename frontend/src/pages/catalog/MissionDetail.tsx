@@ -314,6 +314,7 @@ export default function MissionDetail() {
                           <div className="flex flex-col gap-3 sm:flex-row">
                             <input
                               type="text"
+                              aria-label={currentStep.checkpointQuestion}
                               value={checkpointAnswer}
                               onChange={(e) => setCheckpointAnswer(e.target.value)}
                               placeholder={t('mission.your_answer', 'Sua resposta...')}
@@ -321,16 +322,17 @@ export default function MissionDetail() {
                               onKeyDown={(e) => e.key === 'Enter' && handleCheck()}
                             />
                             <button
+                              type="button"
                               onClick={handleCheck}
                               disabled={isChecking || !checkpointAnswer.trim()}
-                              className="bg-primary-600 hover:bg-primary-500 text-white font-bold py-2 px-4 rounded-lg transition-colors disabled:opacity-50 shadow-sm"
+                              className="bg-primary-600 hover:bg-primary-500 text-white font-bold py-2 px-4 rounded-lg transition-colors disabled:opacity-50 shadow-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
                             >
                               {isChecking ? t('mission.checking', 'Verificando...') : t('mission.check_btn', 'Verificar resposta')}
                             </button>
                           </div>
                           
                           {checkpointFeedback && (
-                            <div className={`mt-4 p-4 rounded-lg border ${checkpointFeedback.correct ? 'bg-emerald-50 dark:bg-emerald-900/20 border-emerald-200 dark:border-emerald-500/50 text-emerald-700 dark:text-emerald-200' : 'bg-amber-50 dark:bg-amber-900/20 border-amber-200 dark:border-amber-500/50 text-amber-700 dark:text-amber-200'}`}>
+                            <div role="status" aria-live="polite" className={`mt-4 p-4 rounded-lg border ${checkpointFeedback.correct ? 'bg-emerald-50 dark:bg-emerald-900/20 border-emerald-200 dark:border-emerald-500/50 text-emerald-700 dark:text-emerald-200' : 'bg-amber-50 dark:bg-amber-900/20 border-amber-200 dark:border-amber-500/50 text-amber-700 dark:text-amber-200'}`}>
                               <p className="font-bold flex items-center mb-1">
                                 {checkpointFeedback.correct ? (
                                   <><svg className="w-4 h-4 mr-1 text-emerald-500 dark:text-emerald-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7"/></svg> {t('mission.correct', 'Correto!')}</>
@@ -351,16 +353,18 @@ export default function MissionDetail() {
                   
                   <div className="flex justify-between mt-8 pt-4 border-t border-borderSubtle">
                     <button 
+                      type="button"
                       onClick={() => setCurrentStepIdx(Math.max(0, currentStepIdx - 1))}
                       disabled={currentStepIdx === 0}
-                      className="px-4 py-2 bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-medium rounded hover:bg-slate-300 dark:hover:bg-slate-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                      className="px-4 py-2 bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-medium rounded hover:bg-slate-300 dark:hover:bg-slate-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-500"
                     >
                       &larr; {t('mission.prev', 'Anterior')}
                     </button>
                     <button 
+                      type="button"
                       onClick={() => setCurrentStepIdx(Math.min(guidedSteps.length - 1, currentStepIdx + 1))}
                       disabled={currentStepIdx === guidedSteps.length - 1}
-                      className="px-4 py-2 bg-primary-600 hover:bg-primary-500 text-white font-medium rounded disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                      className="px-4 py-2 bg-primary-600 hover:bg-primary-500 text-white font-medium rounded disabled:opacity-50 disabled:cursor-not-allowed transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-500"
                     >
                       {t('mission.next', 'Próximo')} &rarr;
                     </button>
@@ -391,7 +395,7 @@ export default function MissionDetail() {
               <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-indigo-600 via-purple-600 to-indigo-800 text-white shadow-xl shadow-indigo-900/20 mb-8 border border-indigo-500/30">
                  <form onSubmit={handleSubmit} className="relative z-10 p-8 space-y-6">
                    <div>
-                     <label className="block text-sm font-bold text-indigo-100 mb-3 uppercase tracking-wide">
+                     <label id="mission-answer-label" className="block text-sm font-bold text-indigo-100 mb-3 uppercase tracking-wide">
                        {options.length > 0
                          ? t('mission.select_correct', 'Selecione a Alternativa Correta:')
                          : acceptsStructuredRequest
@@ -400,13 +404,15 @@ export default function MissionDetail() {
                      </label>
                      
                      {options.length > 0 ? (
-                       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                       <div role="group" aria-labelledby="mission-answer-label" className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                          {options.map((opt) => (
                            <button
                              key={opt.id}
                              type="button"
+                             aria-pressed={answer === opt.value}
+                             aria-label={opt.label}
                              onClick={() => setAnswer(opt.value)}
-                             className={`min-w-0 rounded-xl border-2 p-4 text-left transition-all ${
+                             className={`min-w-0 rounded-xl border-2 p-4 text-left transition-all focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-500 ${
                                answer === opt.value 
                                  ? 'bg-primary-50 dark:bg-primary-900/40 border-primary-500 shadow-sm dark:shadow-[0_0_15px_rgba(59,130,246,0.4)]' 
                                  : 'bg-white dark:bg-slate-800/60 border-borderSubtle hover:border-slate-300 dark:hover:border-slate-500 hover:bg-slate-50 dark:hover:bg-slate-700/60'
@@ -418,6 +424,8 @@ export default function MissionDetail() {
                        </div>
                      ) : acceptsStructuredRequest ? (
                        <textarea
+                         id="mission-answer"
+                         aria-labelledby="mission-answer-label"
                          value={answer}
                          onChange={(e) => setAnswer(e.target.value)}
                          rows={7}
@@ -427,6 +435,8 @@ export default function MissionDetail() {
                      ) : (
                        <input 
                          type="text" 
+                         id="mission-answer"
+                         aria-labelledby="mission-answer-label"
                          value={answer}
                          onChange={(e) => setAnswer(e.target.value)}
                          placeholder="Ex: GET /api/produtos"

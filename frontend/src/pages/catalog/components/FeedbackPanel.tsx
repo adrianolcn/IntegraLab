@@ -16,7 +16,7 @@ export default function FeedbackPanel({ feedback }: FeedbackPanelProps) {
   const isSuccess = feedback.isCorrect;
 
   return (
-    <div className={`mt-6 p-6 rounded-2xl border backdrop-blur-md shadow-xl ${
+    <div role={isSuccess ? 'status' : 'alert'} aria-live={isSuccess ? 'polite' : 'assertive'} className={`mt-6 p-6 rounded-2xl border backdrop-blur-md shadow-xl ${
       isSuccess 
         ? 'bg-emerald-50/80 dark:bg-emerald-900/20 border-emerald-300 dark:border-emerald-500/50 shadow-emerald-200/50 dark:shadow-emerald-900/20' 
         : 'bg-red-50/80 dark:bg-red-900/20 border-red-300 dark:border-red-500/50 shadow-red-200/50 dark:shadow-red-900/20'

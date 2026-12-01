@@ -178,12 +178,34 @@ test('journey shows modules from the catalog instead of placeholder stages', asy
     .toHaveAttribute('href', '/tracks/fundamentos-apis-http#o-que-e-uma-api');
 });
 
+test('mobile navigation opens with accessible controls and closes after navigation', async ({ page }) => {
+  await mockApi(page);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+
+  const menuButton = page.getByRole('button', { name: 'Abrir menu' });
+  await expect(menuButton).toHaveAttribute('aria-expanded', 'false');
+  await menuButton.click();
+  await expect(page.getByRole('button', { name: 'Fechar menu' })).toHaveAttribute('aria-expanded', 'true');
+  const darkThemeButton = page.getByRole('button', { name: 'Tema escuro' });
+  await darkThemeButton.click();
+  await expect(darkThemeButton).toHaveAttribute('aria-pressed', 'true');
+
+  const mobileNavigation = page.locator('#mobile-primary-navigation');
+  await mobileNavigation.getByRole('link', { name: 'Jornada' }).click();
+  await expect(page).toHaveURL(/\/jornada$/);
+  await expect(page.getByRole('button', { name: 'Abrir menu' })).toHaveAttribute('aria-expanded', 'false');
+  await page.getByRole('button', { name: 'Abrir menu' }).click();
+  await expect(page.locator('#mobile-primary-navigation').getByRole('link', { name: 'Jornada' }))
+    .toHaveAttribute('aria-current', 'page');
+});
+
 test('student can sign in, follow the recommendation, and submit a mission', async ({ page }) => {
   await mockApi(page);
   await page.goto('/login');
 
-  await page.locator('input[type="email"]').fill(user.email);
-  await page.locator('input[type="password"]').fill('valid-password');
+  await page.getByLabel('Email').fill(user.email);
+  await page.getByLabel('Senha').fill('valid-password');
   await page.getByRole('button', { name: 'Entrar' }).click();
 
   await expect(page).toHaveURL(/\/dashboard$/);
@@ -194,9 +216,18 @@ test('student can sign in, follow the recommendation, and submit a mission', asy
 
   await page.getByRole('link', { name: 'Ir para a missão prática' }).click();
   await expect(page).toHaveURL(new RegExp(`/missions/${mission.slug}$`));
-  await page.locator('input[placeholder="Ex: GET /api/produtos"]').fill('api_contract');
+  await page.getByLabel('Comando do Terminal / Resposta da Missão:').fill('api_contract');
   await page.getByRole('button', { name: 'Submeter Requisição' }).click();
 
   await expect(page.getByRole('heading', { name: 'Sucesso!' })).toBeVisible();
   await expect(page.getByText('+60 XP Ganho!')).toBeVisible();
+});
+
+test('registration fields expose their translated labels', async ({ page }) => {
+  await mockApi(page);
+  await page.goto('/register');
+
+  await expect(page.getByLabel('Nome')).toBeVisible();
+  await expect(page.getByLabel('Email')).toBeVisible();
+  await expect(page.getByLabel('Senha')).toBeVisible();
 });

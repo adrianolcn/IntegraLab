@@ -23,6 +23,8 @@ frontend/dev-server.err.log
 
 # Frontend cache
 frontend/.vite-cache/
+frontend/test-results/
+frontend/playwright-report/
 
 # Docker
 docker-compose.override.yml
