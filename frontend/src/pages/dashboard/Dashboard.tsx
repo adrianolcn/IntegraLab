@@ -3,10 +3,10 @@ import { useAuth } from '../../contexts/AuthContext';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { Play, Trophy, Star } from 'lucide-react';
-import { api, type TheoryLesson, type TheoryProgress } from '../../lib/api';
+import { api } from '../../lib/api';
 
 interface RecommendedStep {
-  type: 'theory' | 'quiz' | 'sandbox' | 'mission' | 'track';
+  type: 'theory' | 'quiz' | 'sandbox' | 'mission';
   title: string;
   subtitle: string;
   link: string;
@@ -17,66 +17,82 @@ export default function Dashboard() {
   const { t, i18n } = useTranslation();
   const [nextStep, setNextStep] = useState<RecommendedStep | null>(null);
   const [loadingNext, setLoadingNext] = useState(true);
+  const [journeyComplete, setJourneyComplete] = useState(false);
+  const [loadError, setLoadError] = useState(false);
+  const [reloadKey, setReloadKey] = useState(0);
 
   useEffect(() => {
+    let cancelled = false;
+
     async function loadNext() {
-      if (!user) return;
+      setLoadingNext(true);
+      setLoadError(false);
+      setJourneyComplete(false);
+      if (!user) {
+        setLoadingNext(false);
+        return;
+      }
+
       try {
         const track = await api.getTrackBySlug('fundamentos-apis-http');
         const mods = await api.getModulesByTrackId(track.id);
-        const theoryProgressRaw = await api.getMyTheoryProgress().catch(() => [] as TheoryProgress[]);
-        const tpMap = theoryProgressRaw.reduce((acc, p) => ({ ...acc, [p.lessonId]: p }), {} as Record<string, TheoryProgress>);
+        const theoryProgressRaw = await api.getMyTheoryProgress();
+        const tpMap = new Map(theoryProgressRaw.map((progress) => [progress.lessonId, progress]));
+
+        const modulesWithContent = await Promise.all(mods.map(async (module) => {
+          const [missions, lessons] = await Promise.all([
+            api.getMissionsByModuleId(module.id),
+            api.getTheoryLessonsByModuleId(module.id),
+          ]);
+          return { missions, lessons };
+        }));
 
         let foundStep: RecommendedStep | null = null;
 
-        for (const m of mods) {
+        for (const { missions, lessons } of modulesWithContent) {
           if (foundStep) break;
-          const missions = await api.getMissionsByModuleId(m.id);
-          const lessons = await api.getTheoryLessonsByModuleId(m.id).catch(() => [] as TheoryLesson[]);
 
           for (const mission of missions) {
-            try {
-              const acc = await api.getMissionAccess(mission.id);
-              if (acc.accessStatus !== 'COMPLETED') {
-                // Check if related lesson is done
-                const relLesson = lessons.find(l => l.relatedMissionId === mission.id);
-                if (relLesson) {
-                   const tp = tpMap[relLesson.id];
-                   if (!tp || !tp.completedAt) {
-                      foundStep = { type: 'theory', title: relLesson.title, subtitle: t('theoryProgress.studyTheory', 'Estudar Teoria'), link: `/lessons/${relLesson.id}` };
-                      break;
-                   }
-                   if (relLesson.miniQuiz && !tp.quizPassed) {
-                      foundStep = { type: 'quiz', title: relLesson.title, subtitle: t('theoryProgress.takeQuiz', 'Fazer Quiz'), link: `/lessons/${relLesson.id}` };
-                      break;
-                   }
-                   if (relLesson.relatedMissionId && !tp.sandboxUsedAt) {
-                      foundStep = { type: 'sandbox', title: relLesson.title, subtitle: t('theoryProgress.trySandbox', 'Testar no Sandbox'), link: `/missions/${mission.slug}#sandbox` };
-                      break;
-                   }
-                }
-                
-                // If all theory parts done or no related theory, recommend mission
-                foundStep = { type: 'mission', title: mission.title, subtitle: t('theoryProgress.startMission', 'Iniciar Missão'), link: `/missions/${mission.slug}` };
+            const access = await api.getMissionAccess(mission.id);
+            if (access.accessStatus === 'COMPLETED' || access.accessStatus === 'LOCKED') continue;
+
+            const relatedLesson = lessons.find((lesson) => lesson.relatedMissionId === mission.id);
+            if (relatedLesson) {
+              const progress = tpMap.get(relatedLesson.id);
+              if (!progress?.completedAt) {
+                foundStep = { type: 'theory', title: relatedLesson.title, subtitle: t('theoryProgress.studyTheory', 'Estudar Teoria'), link: `/lessons/${relatedLesson.id}` };
                 break;
               }
-            } catch (e) {}
+              if (relatedLesson.miniQuiz && !progress.quizPassed) {
+                foundStep = { type: 'quiz', title: relatedLesson.title, subtitle: t('theoryProgress.takeQuiz', 'Fazer Quiz'), link: `/lessons/${relatedLesson.id}` };
+                break;
+              }
+              if (!progress.sandboxUsedAt) {
+                foundStep = { type: 'sandbox', title: relatedLesson.title, subtitle: t('theoryProgress.trySandbox', 'Testar no Sandbox'), link: `/missions/${mission.slug}#sandbox` };
+                break;
+              }
+            }
+
+            foundStep = { type: 'mission', title: mission.title, subtitle: t('theoryProgress.startMission', 'Iniciar Missão'), link: `/missions/${mission.slug}` };
+            break;
           }
         }
-        
-        if (!foundStep) {
-           foundStep = { type: 'track', title: track.title, subtitle: t('theoryProgress.continueJourney', 'Continuar Jornada'), link: `/tracks/${track.slug}` };
+
+        if (!cancelled) {
+          setNextStep(foundStep);
+          setJourneyComplete(!foundStep);
         }
-        
-        setNextStep(foundStep);
       } catch (err) {
         console.error(err);
+        if (!cancelled) setLoadError(true);
       } finally {
-        setLoadingNext(false);
+        if (!cancelled) setLoadingNext(false);
       }
     }
-    loadNext();
-  }, [user, i18n.language, t]);
+
+    void loadNext();
+    return () => { cancelled = true; };
+  }, [user, i18n.language, t, reloadKey]);
 
   if (!user) return null;
 
@@ -148,21 +164,34 @@ export default function Dashboard() {
                   <div className="h-6 bg-slate-200 dark:bg-slate-700 rounded w-1/2"></div>
                   <div className="h-4 bg-slate-200 dark:bg-slate-700 rounded w-1/3"></div>
                 </div>
+              ) : loadError ? (
+                <div role="alert">
+                  <p className="font-semibold text-red-700 dark:text-red-300">{t('dashboard.next_step_error', 'Não foi possível carregar o próximo passo.')}</p>
+                  <button type="button" onClick={() => setReloadKey((value) => value + 1)} className="mt-3 min-h-11 rounded-lg border border-borderSubtle px-4 py-2 font-bold text-textMain hover:border-primary-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-500">
+                    {t('dashboard.retry', 'Tentar novamente')}
+                  </button>
+                </div>
+              ) : journeyComplete ? (
+                <p className="text-textMuted">{t('dashboard.all_done', 'Você concluiu todas as etapas desta trilha!')}</p>
               ) : nextStep ? (
                 <div>
                   <h2 className="text-2xl font-bold text-textMain mb-2">{nextStep.title}</h2>
                   <p className="text-textMuted font-medium mb-8">{nextStep.subtitle}</p>
                 </div>
-              ) : (
-                <p className="text-textMuted">{t('dashboard.all_done', 'Você concluiu todas as missões disponíveis!')}</p>
-              )}
+              ) : null}
             </div>
             
             <div className="relative z-10 mt-auto">
-              {nextStep && (
+              {nextStep && !loadError && (
                 <Link to={nextStep.link} className="inline-flex items-center px-6 py-3 border border-slate-200 dark:border-slate-700 hover:border-primary-500 dark:hover:border-primary-500 text-base font-bold rounded-xl bg-white dark:bg-slate-800 text-textMain hover:text-primary-600 dark:hover:text-primary-400 transition-all shadow-sm hover:shadow-md">
                   <Play className="h-4 w-4 mr-2" />
                   {nextStep.subtitle}
+                </Link>
+              )}
+              {journeyComplete && !loadingNext && !loadError && (
+                <Link to="/tracks/fundamentos-apis-http" className="inline-flex items-center px-6 py-3 border border-slate-200 dark:border-slate-700 text-base font-bold rounded-xl bg-white dark:bg-slate-800 text-textMain hover:text-primary-600 dark:hover:text-primary-400 transition-all shadow-sm">
+                  <Play className="h-4 w-4 mr-2" />
+                  {t('dashboard.review_track', 'Revisar trilha')}
                 </Link>
               )}
             </div>
