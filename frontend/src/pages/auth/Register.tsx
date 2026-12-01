@@ -46,14 +46,15 @@ export default function Register() {
         </div>
         <form className="mt-8 space-y-6" onSubmit={handleSubmit}>
           {error && (
-            <div className="bg-red-900/50 border border-red-500 text-red-200 px-4 py-3 rounded">
+            <div role="alert" className="bg-red-900/50 border border-red-500 text-red-200 px-4 py-3 rounded">
               {error}
             </div>
           )}
           <div className="space-y-4">
              <div>
-              <label className="block text-sm font-medium text-textMuted mb-1">{t('auth.name')}</label>
+              <label htmlFor="register-name" className="block text-sm font-medium text-textMuted mb-1">{t('auth.name')}</label>
               <input
+                id="register-name"
                 type="text"
                 required
                 className="appearance-none relative block w-full px-3 py-2 border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-900 dark:text-white rounded focus:outline-none focus:ring-primary-500 focus:border-primary-500 sm:text-sm transition-colors shadow-sm"
@@ -62,8 +63,9 @@ export default function Register() {
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-textMuted mb-1">{t('auth.email')}</label>
+              <label htmlFor="register-email" className="block text-sm font-medium text-textMuted mb-1">{t('auth.email')}</label>
               <input
+                id="register-email"
                 type="email"
                 required
                 className="appearance-none relative block w-full px-3 py-2 border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-900 dark:text-white rounded focus:outline-none focus:ring-primary-500 focus:border-primary-500 sm:text-sm transition-colors shadow-sm"
@@ -72,8 +74,9 @@ export default function Register() {
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-textMuted mb-1">{t('auth.password')}</label>
+              <label htmlFor="register-password" className="block text-sm font-medium text-textMuted mb-1">{t('auth.password')}</label>
               <input
+                id="register-password"
                 type="password"
                 required
                 className="appearance-none relative block w-full px-3 py-2 border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-900 dark:text-white rounded focus:outline-none focus:ring-primary-500 focus:border-primary-500 sm:text-sm transition-colors shadow-sm"
