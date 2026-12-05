@@ -882,7 +882,7 @@ Base técnica
 → Jornada guiada
 ```
 
-A consolidação da trilha HTTP está organizada em nove PRs dependentes, com correções de progresso e testes usando API/PostgreSQL reais. Consulte o [plano de entrega](docs/release-plan.md) para escopos, ordem de integração e validações. A publicação em Vercel/Render/Neon ainda depende de configuração e smoke tests no ambiente final.
+A consolidação da trilha HTTP foi integrada à `main` pelos nove PRs de entrega, com correções de progresso e testes usando API/PostgreSQL reais. Consulte o [plano de entrega](docs/release-plan.md) para escopos, histórico de integração e validações. A publicação em Vercel/Render/Neon ainda depende de acesso às contas, configuração e smoke tests no ambiente final.
 
 [Voltar ao topo](#sumario)
 

@@ -4,7 +4,11 @@ Data: 05/12/2026.
 
 ## Estado da entrega
 
-As branches `delivery/*` organizam o trabalho anterior de `platform/*` e as correções encontradas durante a validação. As branches originais foram preservadas. Os PRs estão em rascunho para revisão; nenhum merge ou deploy de produção faz parte desta preparação.
+Os PRs #1 a #9 foram integrados à `main` em 05/12/2026, na ordem abaixo, com merge commits e checks aprovados antes de cada integração. O commit que concluiu a sequência é `6114203b2ca154e69b245f6c2c456af8e535da19`; seu conteúdo é idêntico ao da branch validada `delivery/09-release-plan`.
+
+As branches `delivery/*` organizaram o trabalho anterior de `platform/*` e as correções encontradas durante a validação. As branches originais foram preservadas. A publicação em produção continua pendente de acesso às contas de hospedagem e dos testes no ambiente publicado.
+
+Após os merges, [Frontend CI](https://github.com/adrianolcn/IntegraLab/actions/runs/47536631770) e [Learning Integration CI](https://github.com/adrianolcn/IntegraLab/actions/runs/47536631791) passaram na `main` em `6114203`. O [Backend CI](https://github.com/adrianolcn/IntegraLab/actions/runs/47536604213) passou em `db9d879`, último merge que alterou o backend.
 
 Cada PR compara sua entrega com a anterior. A etapa da trilha HTTP, antes separada da sequência de frontend, agora é ancestral das etapas seguintes.
 
@@ -24,7 +28,7 @@ Cada PR compara sua entrega com a anterior. A etapa da trilha HTTP, antes separa
 
 Novas trilhas, OAuth2, HTTP externo e mudanças na política de XP ficam fora desta entrega. Os testes verificam que reenviar uma missão concluída não concede XP novamente; não constituem auditoria de concorrência de toda a gamificação.
 
-## Ordem de integração
+## Procedimento de integração aplicado
 
 1. Revisar #1, conferir seus checks e integrar em `main` com **merge commit**.
 2. Alterar a base de #2 para `main`, conferir novamente o diff/checks e integrar com merge commit.
@@ -70,7 +74,7 @@ O teste real cria uma conta com e-mail único em `example.test`. Executar em ban
 
 O [guia Vercel/Render/Neon](deployment-vercel-render-neon.md) descreve o provisionamento. Antes de publicar:
 
-- [ ] Integrar a sequência com checks aprovados.
+- [x] Integrar a sequência com checks aprovados.
 - [ ] Provisionar Neon e configurar conexão JDBC com SSL e credenciais separadas.
 - [ ] Configurar Render com JWT exclusivo, banco, CORS e health check.
 - [ ] Configurar Vercel com raiz `frontend` e `VITE_API_BASE_URL` apontando ao backend.
@@ -81,3 +85,7 @@ O [guia Vercel/Render/Neon](deployment-vercel-render-neon.md) descreve o provisi
 Aceite: health check responde, cadastro/login funcionam, sete módulos carregam, aulas/ConceptNotes abrem, quiz e sandbox registram progresso, missão concede XP uma vez e novo login mantém o resultado.
 
 Uma conta real de demo e seus segredos devem ser configurados fora do Git. Autenticação Avançada entra no planejamento após este aceite.
+
+### Acesso necessário para publicar
+
+Na verificação de 05/12/2026, as integrações Neon, Vercel e Render estavam disponíveis para instalação/conexão, mas não conectadas nesta sessão. Também não havia credenciais locais, segredos de GitHub Actions ou ambientes de deploy configurados para o repositório. A publicação depende de conectar essas contas ou disponibilizar um mecanismo autenticado equivalente; não há deploy confirmado nesta etapa.
