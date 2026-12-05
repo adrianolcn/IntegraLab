@@ -385,7 +385,16 @@ export default function MissionDetail() {
                   <FlowViewer scenario={scenario} />
                 </div>
                 <div className="mt-8" id="sandbox">
-                  <HttpSandboxPanel missionSlug={mission.slug} />
+                  <HttpSandboxPanel
+                    missionSlug={mission.slug}
+                    onExecuted={() => {
+                      if (user && relatedLesson) {
+                        api.markSandboxUsed(relatedLesson.id)
+                          .then(setLessonProgress)
+                          .catch(console.error);
+                      }
+                    }}
+                  />
                 </div>
               </div>
             )}

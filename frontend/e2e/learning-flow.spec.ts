@@ -97,7 +97,19 @@ const scenario = {
   ],
 };
 
-async function mockApi(page: Page) {
+async function mockApi(page: Page, options: {
+  studied?: boolean;
+  simulationStatus?: number;
+  simulationUnavailable?: boolean;
+  progressUnavailable?: boolean;
+} = {}) {
+  const calls = { sandboxWrites: 0, simulations: 0 };
+  const progress = {
+    id: 'progress-1', lessonId: lesson.id, openedAt: '2026-01-01T00:00:00',
+    completedAt: options.studied ? '2026-01-01T00:01:00' : null,
+    quizAttemptedAt: null, quizScore: 0, quizTotal: 0,
+    quizPassed: false, sandboxUsedAt: null as string | null,
+  };
   await page.route('**/api/**', async (route) => {
     const request = route.request();
     const path = new URL(request.url()).pathname;
@@ -136,13 +148,26 @@ async function mockApi(page: Page) {
     } else if (path === `/api/missions/${mission.id}/guided-steps`) {
       body = [];
     } else if (path === `/api/theory-progress/me/lessons/${lesson.id}`) {
-      body = {
-        id: 'progress-1', lessonId: lesson.id, openedAt: '2026-01-01T00:00:00',
-        completedAt: null, quizAttemptedAt: null, quizScore: 0, quizTotal: 0,
-        quizPassed: false, sandboxUsedAt: null,
-      };
+      body = progress;
     } else if (path === '/api/theory-progress/me') {
-      body = [];
+      body = options.studied ? [progress] : [];
+    } else if (path === `/api/theory-progress/lessons/${lesson.id}/sandbox-used` && method === 'POST') {
+      calls.sandboxWrites++;
+      if (options.progressUnavailable) {
+        status = 503;
+        body = { message: 'Progress temporarily unavailable' };
+      } else {
+        progress.sandboxUsedAt = '2026-01-01T00:02:00';
+        body = progress;
+      }
+    } else if (path === '/api/sandbox/http/request' && method === 'POST') {
+      calls.simulations++;
+      if (options.simulationUnavailable) return route.abort('failed');
+      body = {
+        statusCode: options.simulationStatus ?? 200,
+        statusText: options.simulationStatus === 401 ? 'Unauthorized' : 'OK',
+        responseBody: {}, logs: [], hints: [],
+      };
     } else if (path === `/api/missions/${mission.id}/attempts` && method === 'POST') {
       body = {
         correct: true,
@@ -164,6 +189,15 @@ async function mockApi(page: Page) {
       body: JSON.stringify(body),
     });
   });
+  return calls;
+}
+
+async function signIn(page: Page) {
+  await page.goto('/login');
+  await page.getByLabel('Email').fill(user.email);
+  await page.getByLabel('Senha').fill('valid-password');
+  await page.getByRole('button', { name: 'Entrar' }).click();
+  await expect(page).toHaveURL(/\/dashboard$/);
 }
 
 test('journey shows modules from the catalog instead of placeholder stages', async ({ page }) => {
@@ -231,3 +265,56 @@ test('registration fields expose their translated labels', async ({ page }) => {
   await expect(page.getByLabel('Email')).toBeVisible();
   await expect(page.getByLabel('Senha')).toBeVisible();
 });
+
+for (const statusCode of [200, 401]) {
+  test(`sandbox execution with simulated ${statusCode} advances the dashboard recommendation`, async ({ page }) => {
+    const calls = await mockApi(page, { studied: true, simulationStatus: statusCode });
+    await signIn(page);
+    await page.getByRole('link', { name: 'Testar no Sandbox' }).click();
+    await expect(page).toHaveURL(new RegExp(`/missions/${mission.slug}#sandbox$`));
+    await expect(page.getByRole('heading', { name: mission.title })).toBeVisible();
+    expect(calls.sandboxWrites).toBe(0);
+
+    await page.getByRole('button', { name: 'Executar Requisição' }).click();
+    await expect(page.getByRole('status')).toContainText(String(statusCode));
+    await expect.poll(() => calls.sandboxWrites).toBe(1);
+
+    await page.goto('/dashboard');
+    await expect(page.getByRole('link', { name: 'Iniciar Missão' })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Testar no Sandbox' })).toHaveCount(0);
+  });
+}
+
+test('opening the sandbox from a lesson does not record practice', async ({ page }) => {
+  const calls = await mockApi(page);
+  await signIn(page);
+  await page.getByRole('link', { name: 'Estudar Teoria' }).click();
+  await page.getByRole('link', { name: 'Testar no Sandbox' }).click();
+  await expect(page.getByRole('heading', { name: mission.title })).toBeVisible();
+  await page.goto('/dashboard');
+  expect(calls.sandboxWrites).toBe(0);
+});
+
+for (const failure of ['invalid-json', 'network', 'progress'] as const) {
+  test(`sandbox ${failure} failure keeps the next step pending`, async ({ page }) => {
+    const calls = await mockApi(page, {
+      studied: true,
+      simulationUnavailable: failure === 'network',
+      progressUnavailable: failure === 'progress',
+    });
+    await signIn(page);
+    await page.getByRole('link', { name: 'Testar no Sandbox' }).click();
+    await expect(page.getByRole('heading', { name: mission.title })).toBeVisible();
+    if (failure === 'invalid-json') await page.getByLabel('Corpo (JSON)').fill('{invalid');
+    await page.getByRole('button', { name: 'Executar Requisição' }).click();
+    await expect(page.getByRole('status')).toContainText(
+      failure === 'invalid-json' ? '400' : failure === 'network' ? '500' : '200',
+    );
+    if (failure === 'progress') await expect.poll(() => calls.sandboxWrites).toBe(1);
+
+    await page.goto('/dashboard');
+    await expect(page.getByRole('link', { name: 'Testar no Sandbox' })).toBeVisible();
+    expect(calls.sandboxWrites).toBe(failure === 'progress' ? 1 : 0);
+    expect(calls.simulations).toBe(failure === 'invalid-json' ? 0 : 1);
+  });
+}
