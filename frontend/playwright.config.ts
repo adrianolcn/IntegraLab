@@ -8,6 +8,7 @@ export default defineConfig({
   testIgnore: '**/*.integration.spec.ts',
   outputDir: './test-results/interface',
   fullyParallel: true,
+  workers: isCI ? 2 : 4,
   forbidOnly: isCI,
   retries: isCI ? 1 : 0,
   reporter: 'list',
@@ -20,6 +21,8 @@ export default defineConfig({
       name: 'chromium',
       use: { ...devices['Desktop Chrome'] },
     },
+    { name: 'firefox', use: { ...devices['Desktop Firefox'] } },
+    { name: 'webkit', use: { ...devices['Desktop Safari'] } },
   ],
   webServer: {
     command: 'npm run dev -- --host 127.0.0.1 --port 4173',

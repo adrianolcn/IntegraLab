@@ -61,7 +61,7 @@ jobs:
         run: npm ci
       - name: Install Playwright browser
         working-directory: frontend
-        run: npx playwright install --with-deps chromium
+        run: npx playwright install --with-deps chromium firefox webkit
       - name: Exercise the real learner journey
         working-directory: frontend
         run: npm run test:e2e:integration
