@@ -9,6 +9,7 @@ import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Service;
 
 import java.security.Key;
+import java.nio.charset.StandardCharsets;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.Map;
@@ -17,11 +18,19 @@ import java.util.function.Function;
 @Service
 public class JwtService {
 
-    @Value("${jwt.secret}")
-    private String secret;
+    private final Key signInKey;
+    private final long jwtExpiration;
 
-    @Value("${jwt.expiration}")
-    private long jwtExpiration;
+    public JwtService(@Value("${jwt.secret:}") String secret,
+                      @Value("${jwt.expiration:86400000}") long jwtExpiration) {
+        byte[] keyBytes = secret == null ? new byte[0] : secret.getBytes(StandardCharsets.UTF_8);
+        if (keyBytes.length < 32) {
+            throw new IllegalStateException("JWT_SECRET must contain at least 32 UTF-8 bytes.");
+        }
+
+        this.signInKey = Keys.hmacShaKeyFor(keyBytes);
+        this.jwtExpiration = jwtExpiration;
+    }
 
     public String extractUsername(String token) {
         return extractClaim(token, Claims::getSubject);
@@ -72,11 +81,6 @@ public class JwtService {
     }
 
     private Key getSignInKey() {
-        byte[] keyBytes = secret.getBytes();
-        // Fallback for weak keys for dev purposes only
-        if (keyBytes.length < 32) {
-             return Keys.hmacShaKeyFor("this-is-a-placeholder-for-future-phases-and-must-be-long-enough".getBytes());
-        }
-        return Keys.hmacShaKeyFor(keyBytes);
+        return signInKey;
     }
 }

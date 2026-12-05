@@ -64,6 +64,8 @@ export default function MissionDetail() {
   const [checkpointAnswer, setCheckpointAnswer] = useState('');
   const [checkpointFeedback, setCheckpointFeedback] = useState<CheckpointResultResponse | null>(null);
   const [isChecking, setIsChecking] = useState(false);
+  const acceptsStructuredRequest = mission?.validationStrategy === 'JSON_PATH_EQUALS'
+    || mission?.validationStrategy === 'HEADER_EQUALS';
 
   useEffect(() => {
     setCheckpointAnswer('');
@@ -390,7 +392,11 @@ export default function MissionDetail() {
                  <form onSubmit={handleSubmit} className="relative z-10 p-8 space-y-6">
                    <div>
                      <label className="block text-sm font-bold text-indigo-100 mb-3 uppercase tracking-wide">
-                       {options.length > 0 ? t('mission.select_correct', 'Selecione a Alternativa Correta:') : t('mission.input_cmd', 'Comando do Terminal / Resposta da Missão:')}
+                       {options.length > 0
+                         ? t('mission.select_correct', 'Selecione a Alternativa Correta:')
+                         : acceptsStructuredRequest
+                           ? t('mission.request_json_format', 'JSON da requisição completa (método, path, headers e body):')
+                           : t('mission.input_cmd', 'Comando do Terminal / Resposta da Missão:')}
                      </label>
                      
                      {options.length > 0 ? (
@@ -410,6 +416,14 @@ export default function MissionDetail() {
                            </button>
                          ))}
                        </div>
+                     ) : acceptsStructuredRequest ? (
+                       <textarea
+                         value={answer}
+                         onChange={(e) => setAnswer(e.target.value)}
+                         rows={7}
+                         placeholder={t('mission.request_json_placeholder')}
+                         className="w-full px-5 py-4 bg-white dark:bg-slate-950/80 font-mono text-sm text-textMain dark:text-primary-300 border-2 border-borderSubtle rounded-xl focus:outline-none focus:border-primary-500 focus:ring-1 focus:ring-primary-500 transition-all placeholder:text-slate-400 dark:placeholder:text-slate-600 shadow-inner"
+                       />
                      ) : (
                        <input 
                          type="text" 

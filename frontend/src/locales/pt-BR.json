@@ -226,6 +226,8 @@
     "next": "Próximo",
     "sim_scenario": "Simulação da Requisição",
     "select_correct": "Selecione a Alternativa Correta:",
+    "request_json_format": "JSON da requisição completa (método, path, headers e body):",
+    "request_json_placeholder": "{\n  \"method\": \"POST\",\n  \"path\": \"/products\",\n  \"headers\": { \"Content-Type\": \"application/json\" },\n  \"body\": { \"name\": \"Produto Demo\" }\n}",
     "input_cmd": "Comando do Terminal / Resposta da Missão:",
     "processing": "Processando...",
     "submit_btn": "Submeter Requisição"

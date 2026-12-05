@@ -8,7 +8,7 @@ Este guia prepara o IntegraLab para a arquitetura:
 - Backend: Render
 - Banco: Neon PostgreSQL
 
-Ele descreve o processo de publicação, mas não executa nenhum deploy.
+Os arquivos [`render.yaml`](../render.yaml) e [`frontend/vercel.json`](../frontend/vercel.json) versionam a configuração do serviço e da SPA. O provisionamento ainda exige conectar o repositório às contas Render e Vercel e informar os valores do Neon.
 
 ## Visão da arquitetura
 
@@ -42,6 +42,8 @@ Neon PostgreSQL
 - `validate:theory`, `lint` e `build` prontos
 - Dockerfile para backend
 - Dockerfile para frontend
+- Blueprint Render para o backend, health check e variáveis de ambiente
+- rewrite Vercel para navegação direta em rotas da SPA
 
 ### O que continua externo ao repositório
 
@@ -50,6 +52,8 @@ Neon PostgreSQL
 - string real de conexão do Neon
 - segredo JWT de produção
 - domínio final e TLS
+
+O Blueprint usa o plano gratuito do Render para não criar um serviço pago sem escolha explícita. Serviços gratuitos podem dormir por inatividade; para uma demo sempre disponível, escolha um plano pago no painel antes de criar o serviço.
 
 ## Neon
 
@@ -69,17 +73,19 @@ Para ambiente web com backend hospedado, prefira a connection string com pooler 
 
 O Neon documenta pooled e direct connection strings. Para o IntegraLab, a opção pooled tende a ser mais segura para produção leve e demo pública.
 
-Exemplo esperado:
+O valor em `SPRING_DATASOURCE_URL` precisa usar o formato JDBC do Spring Boot. Acrescente `jdbc:` à connection string PostgreSQL do Neon:
 
 ```text
-postgresql://USER:PASSWORD@HOST.neon.tech/DB?sslmode=require
+jdbc:postgresql://HOST.neon.tech/DB?sslmode=require
 ```
 
-ou com pooler:
+Ou com pooler:
 
 ```text
-postgresql://USER:PASSWORD@HOST-pooler.neon.tech/DB?sslmode=require
+jdbc:postgresql://HOST-pooler.neon.tech/DB?sslmode=require
 ```
+
+Cadastre o usuário e a senha do Neon separadamente em `SPRING_DATASOURCE_USERNAME` e `SPRING_DATASOURCE_PASSWORD` no Render.
 
 ### Variáveis que saem do Neon
 
@@ -102,7 +108,7 @@ Observação:
 
 Sim.
 
-O [C:\dev\IntegraLab\backend\Dockerfile](C:\dev\IntegraLab\backend\Dockerfile) é compatível com o fluxo de Docker do Render:
+O [Dockerfile do backend](../backend/Dockerfile) é compatível com o fluxo de Docker do Render:
 
 - build multi-stage
 - empacota o jar no container
@@ -119,21 +125,16 @@ Isso é importante porque o Render fornece `PORT` para web services.
 
 ### Configuração recomendada no Render
 
-Criar um `Web Service` com:
-
-- Source: repositório Git
-- Runtime: Docker
-- Root directory: `backend`
-- Branch: a branch estável de deploy
+Crie um Blueprint no Render apontando para o repositório. O [`render.yaml`](../render.yaml) cria o serviço `integralab-api`, usa `backend` como raiz, constrói pelo Dockerfile e verifica `/api/health`. As variáveis `sync: false` pedem os valores reais do Neon e o domínio público do frontend; o Render gera o segredo JWT.
 
 ### Variáveis no Render
 
-Cadastre:
+O Blueprint declara estas variáveis:
 
 - `SPRING_DATASOURCE_URL`
 - `SPRING_DATASOURCE_USERNAME`
 - `SPRING_DATASOURCE_PASSWORD`
-- `JWT_SECRET`
+- `JWT_SECRET` (segredo aleatório com pelo menos 32 bytes UTF-8)
 - `JWT_EXPIRATION`
 - `APP_CORS_ALLOWED_ORIGINS`
 
@@ -144,7 +145,7 @@ JWT_EXPIRATION=86400000
 APP_CORS_ALLOWED_ORIGINS=https://frontend-example.vercel.app
 ```
 
-Se houver domínio customizado no frontend, troque para ele.
+Se houver domínio customizado no frontend, troque para ele. Depois de publicar o frontend e conhecer a URL final, atualize `APP_CORS_ALLOWED_ORIGINS` no Render e redeploy o backend.
 
 ### Health check no Render
 
@@ -172,7 +173,9 @@ Sim.
 
 O frontend pode ser publicado na Vercel como projeto Vite estático.
 
-Configuração esperada:
+No painel da Vercel, selecione `frontend` como Root Directory e defina `VITE_API_BASE_URL` com a URL pública do Render. O arquivo [`frontend/vercel.json`](../frontend/vercel.json) já aplica o fallback de SPA para deep links.
+
+Valor esperado:
 
 - Root Directory: `frontend`
 - Build Command: `npm run build`

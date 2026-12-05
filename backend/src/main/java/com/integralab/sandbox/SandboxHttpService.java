@@ -52,6 +52,11 @@ public class SandboxHttpService {
                 hints.add("Certifique-se de enviar um JSON válido no formato chave-valor (objeto).");
                 return buildErrorResponse(400, "Bad Request", "JSON inválido ou não é um objeto.", logs, hints, "INVALID_JSON");
             }
+            String contentType = getHeaderIgnoreCase(request.getHeaders(), "Content-Type");
+            if (!isJsonContentType(contentType)) {
+                hints.add("Envie o header Content-Type: application/json para informar que o payload é JSON.");
+                return buildErrorResponse(415, "Unsupported Media Type", "Esta rota aceita apenas payloads application/json.", logs, hints, "UNSUPPORTED_MEDIA_TYPE");
+            }
             Map<?, ?> mapBody = (Map<?, ?>) body;
             if (!mapBody.containsKey("name") || mapBody.get("name") == null || mapBody.get("name").toString().trim().isEmpty()) {
                 hints.add("A API de produtos exige que o campo 'name' seja fornecido para criar um produto.");
@@ -174,5 +179,13 @@ public class SandboxHttpService {
             }
         }
         return null;
+    }
+
+    private boolean isJsonContentType(String contentType) {
+        if (contentType == null) return false;
+        String mediaType = contentType.split(";", 2)[0].trim();
+        String normalizedMediaType = mediaType.toLowerCase(Locale.ROOT);
+        return normalizedMediaType.equals("application/json")
+                || (normalizedMediaType.startsWith("application/") && normalizedMediaType.endsWith("+json"));
     }
 }

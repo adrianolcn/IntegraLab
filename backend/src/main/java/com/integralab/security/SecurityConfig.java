@@ -46,7 +46,7 @@ public class SecurityConfig {
             .cors(cors -> cors.configurationSource(corsConfigurationSource()))
             .csrf(csrf -> csrf.disable())
             .authorizeHttpRequests(auth -> auth
-                .requestMatchers("/api/auth/**", "/api/health", "/api/tracks/**", "/api/modules/**", "/api/missions/slug/**")
+                .requestMatchers("/api/auth/**", "/api/health", "/api/tracks/**", "/api/modules/**", "/api/missions/slug/**", "/api/sandbox/http/request")
                 .permitAll()
                 .requestMatchers(org.springframework.http.HttpMethod.GET, "/api/missions/*", "/api/lessons/**")
                 .permitAll()
