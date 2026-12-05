@@ -352,3 +352,36 @@ test('quiz sends selected answers and only confirms saving after API success', a
   await page.getByRole('button', { name: 'Tentar novamente' }).click();
   await expect(page.getByText('Progresso salvo', { exact: true })).toBeVisible();
 });
+
+test('rejected session is cleared and returns the student to sign in', async ({ page }) => {
+  await mockApi(page);
+  await signIn(page);
+  await page.route('**/api/theory-progress/me', route => route.fulfill({ status: 401, json: { code: 'UNAUTHENTICATED', message: 'Sign in to continue' } }));
+  await page.getByRole('link', { name: 'Jornada', exact: true }).click();
+  await expect.poll(() => page.evaluate(() => localStorage.getItem('integralab-token'))).toBeNull();
+  await page.goto('/dashboard');
+  await expect(page).toHaveURL(/\/login$/);
+});
+
+test('temporary API failure keeps the session and offers recovery', async ({ page }) => {
+  await mockApi(page);
+  await signIn(page);
+  let failed = true;
+  await page.route('**/api/theory-progress/me', route => route.fulfill({ status: failed ? 503 : 200, json: failed ? { message: 'Temporarily unavailable' } : [] }));
+  await page.getByRole('link', { name: 'Jornada', exact: true }).click();
+  await expect(page.getByRole('alert')).toContainText('Não foi possível carregar a jornada.');
+  expect(await page.evaluate(() => localStorage.getItem('integralab-token'))).toBe('e2e-token');
+  failed = false;
+  await page.getByRole('button', { name: 'Tentar novamente' }).click();
+  await expect(page.getByRole('heading', { name: lesson.title })).toBeVisible();
+});
+
+test('password recovery shows an actionable error when email is unavailable', async ({ page }) => {
+  await mockApi(page);
+  await page.route('**/api/auth/forgot-password', route => route.fulfill({ status: 503, json: { code: 'REQUEST_UNAVAILABLE' } }));
+  await page.goto('/login');
+  await page.getByRole('link', { name: 'Esqueci minha senha' }).click();
+  await page.getByLabel('Email').fill('ana@example.test');
+  await page.getByRole('button', { name: 'Enviar', exact: true }).click();
+  await expect(page.getByRole('alert')).toContainText('Não foi possível enviar o e-mail agora.');
+});

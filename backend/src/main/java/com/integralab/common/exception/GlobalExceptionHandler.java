@@ -15,6 +15,20 @@ import java.util.Map;
 
 @ControllerAdvice
 public class GlobalExceptionHandler {
+    @ExceptionHandler(org.springframework.web.server.ResponseStatusException.class)
+    public ResponseEntity<Map<String, String>> statusError(org.springframework.web.server.ResponseStatusException ex) {
+        return ResponseEntity.status(ex.getStatusCode()).body(Map.of("code", "REQUEST_UNAVAILABLE", "message", ex.getReason() == null ? "Request unavailable" : ex.getReason()));
+    }
+
+    @ExceptionHandler(org.springframework.mail.MailException.class)
+    public ResponseEntity<Map<String, String>> mailUnavailable(Exception ex) {
+        return ResponseEntity.status(503).body(Map.of("code", "EMAIL_UNAVAILABLE", "message", "Email service temporarily unavailable"));
+    }
+
+    @ExceptionHandler(org.springframework.dao.DataIntegrityViolationException.class)
+    public ResponseEntity<Map<String, String>> conflict(Exception ex) {
+        return ResponseEntity.status(409).body(Map.of("code", "CONFLICT", "message", "The request conflicts with an existing record"));
+    }
 
     @ExceptionHandler(IllegalArgumentException.class)
     public ResponseEntity<Map<String, String>> invalidArgument(IllegalArgumentException ex) {

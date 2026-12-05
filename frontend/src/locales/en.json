@@ -1,4 +1,23 @@
 {
+  "account": {
+    "emailUnavailable": "Unable to send the email right now. Try later or contact support.",
+    "title": "My account",
+    "forgot": "Forgot password",
+    "reset": "Reset password",
+    "verify": "Verify email",
+    "currentPassword": "Current password",
+    "newPassword": "New password",
+    "passwordHint": "Use at least 12 characters and at most 72 UTF-8 bytes.",
+    "submit": "Submit",
+    "sending": "Sending...",
+    "requested": "If the request is valid, you will receive an email with the next step.",
+    "completed": "Operation completed. Sign in again to update your account.",
+    "failed": "Unable to complete the operation.",
+    "missingToken": "This link is incomplete. Request a new email.",
+    "verified": "Email verified",
+    "unverified": "Email not verified yet",
+    "requestVerification": "Send verification email"
+  },
   "theoryProgress": {
     "saved": "Progress saved",
     "saveError": "Unable to save your progress.",

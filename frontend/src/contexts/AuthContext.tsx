@@ -1,11 +1,11 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
-import { api, type UserDto } from '../lib/api';
+import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
+import { api, ApiError, type UserDto } from '../lib/api';
 
 interface AuthContextType {
   user: UserDto | null;
   token: string | null;
   login: (token: string, user: UserDto) => void;
-  logout: () => void;
+  logout: () => Promise<void>;
   isLoading: boolean;
 }
 
@@ -16,27 +16,41 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [token, setToken] = useState<string | null>(localStorage.getItem('integralab-token'));
   const [isLoading, setIsLoading] = useState(true);
 
-  const logout = () => {
+  const clearSession = useCallback(() => {
     localStorage.removeItem('integralab-token');
     setToken(null);
     setUser(null);
+  }, []);
+
+  const logout = async () => {
+    clearSession();
+    if (token) {
+      try { await api.logout(token); } catch (error) { console.error("Server logout could not be confirmed", error); }
+    }
   };
 
   useEffect(() => {
+    window.addEventListener("integralab:unauthorized", clearSession);
+    return () => window.removeEventListener("integralab:unauthorized", clearSession);
+  }, [clearSession]);
+
+  useEffect(() => {
+    let cancelled = false;
     async function loadUser() {
       if (token) {
         try {
           const userData = await api.getMe(token);
-          setUser(userData);
-        } catch {
-          console.error("Failed to authenticate token");
-          logout();
+          if (!cancelled && localStorage.getItem('integralab-token') === token) setUser(userData);
+        } catch (error) {
+          if (error instanceof ApiError && error.status === 401) clearSession();
+          else console.error("Unable to load account", error);
         }
       }
-      setIsLoading(false);
+      if (!cancelled) setIsLoading(false);
     }
     loadUser();
-  }, [token]);
+    return () => { cancelled = true; };
+  }, [token, clearSession]);
 
   const login = (newToken: string, newUser: UserDto) => {
     localStorage.setItem('integralab-token', newToken);

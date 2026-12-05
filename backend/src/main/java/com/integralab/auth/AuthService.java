@@ -39,7 +39,7 @@ public class AuthService {
         org.springframework.security.core.userdetails.UserDetails userDetails = 
                 new org.springframework.security.core.userdetails.User(user.getEmail(), user.getPasswordHash(), java.util.Collections.emptyList());
         
-        String jwtToken = jwtService.generateToken(userDetails);
+        String jwtToken = jwtService.generateToken(java.util.Map.of("version", user.getAuthVersion()), userDetails);
         
         return new AuthResponse(jwtToken, mapToDto(user));
     }
@@ -55,7 +55,7 @@ public class AuthService {
         org.springframework.security.core.userdetails.UserDetails userDetails = 
                 new org.springframework.security.core.userdetails.User(user.getEmail(), user.getPasswordHash(), java.util.Collections.emptyList());
         
-        String jwtToken = jwtService.generateToken(userDetails);
+        String jwtToken = jwtService.generateToken(java.util.Map.of("version", user.getAuthVersion()), userDetails);
         
         return new AuthResponse(jwtToken, mapToDto(user));
     }
@@ -73,7 +73,7 @@ public class AuthService {
                 user.getEmail(),
                 user.getRole().name(),
                 user.getTotalXp(),
-                user.getLevel()
+                user.getLevel(), user.isEmailVerified()
         );
     }
 }
