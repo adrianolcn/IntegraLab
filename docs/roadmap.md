@@ -1,6 +1,6 @@
 # Roadmap do IntegraLab
 
-Atualizado em 05/12/2026. Os nove PRs de consolidação foram integrados à `main` com checks aprovados. A publicação em Vercel/Render/Neon continua pendente de conexão às contas e validação do ambiente final. Consulte o [plano de entrega](release-plan.md).
+Atualizado em 05/12/2026. Os nove PRs de consolidação foram integrados à `main` com checks aprovados. Uma sequência separada de hardening está em revisão; consulte o [plano de entrega](release-plan.md) e os [critérios de prontidão](production-readiness.md). A publicação em Vercel/Render/Neon continua pendente de conexão às contas e validação do ambiente final.
 
 ## ✅ Concluído
 - **Infraestrutura Base**: Monorepo configurado, PostgreSQL via Docker, Flyway, CI com GitHub Actions.

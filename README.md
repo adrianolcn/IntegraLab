@@ -685,6 +685,8 @@ O comando `validate:theory` verifica:
 
 ## Documentação técnica
 
+Para critérios de publicação, configuração de serviços externos e aceite manual, consulte [Prontidão para produção](docs/production-readiness.md).
+
 📚 A documentação fica em:
 
 ```text

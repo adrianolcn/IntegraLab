@@ -1,5 +1,7 @@
 # Plano de consolidação e publicação
 
+> A sequência original #1–#9 foi concluída. A revisão de hardening posterior está separada em PRs #11–#16 (`hardening/01-learning-integrity` até `hardening/06-release-acceptance`) e não deve ser considerada integrada à `main` até os merges. Os critérios atualizados de configuração, operação e aceite estão em [production-readiness.md](production-readiness.md).
+
 Data: 05/12/2026.
 
 ## Estado da entrega
