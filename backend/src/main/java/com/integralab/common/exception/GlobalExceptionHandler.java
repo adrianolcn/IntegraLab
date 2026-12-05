@@ -15,6 +15,12 @@ import java.util.Map;
 
 @ControllerAdvice
 public class GlobalExceptionHandler {
+    @ExceptionHandler(Exception.class)
+    public ResponseEntity<Map<String, String>> unexpected(Exception ex, jakarta.servlet.http.HttpServletRequest request) {
+        String requestId = String.valueOf(request.getAttribute("requestId"));
+        org.slf4j.LoggerFactory.getLogger(getClass()).error("Unhandled request error requestId={} type={}", requestId, ex.getClass().getSimpleName());
+        return ResponseEntity.status(500).body(Map.of("code", "INTERNAL_ERROR", "message", "Unexpected error. Try again later", "requestId", requestId));
+    }
     @ExceptionHandler(org.springframework.web.server.ResponseStatusException.class)
     public ResponseEntity<Map<String, String>> statusError(org.springframework.web.server.ResponseStatusException ex) {
         return ResponseEntity.status(ex.getStatusCode()).body(Map.of("code", "REQUEST_UNAVAILABLE", "message", ex.getReason() == null ? "Request unavailable" : ex.getReason()));
