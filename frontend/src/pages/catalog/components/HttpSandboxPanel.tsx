@@ -57,9 +57,10 @@ const fallbackPreset: SandboxPreset = {
 
 interface HttpSandboxPanelProps {
   missionSlug?: string;
+  onExecuted?: () => void;
 }
 
-export default function HttpSandboxPanel({ missionSlug }: HttpSandboxPanelProps) {
+export default function HttpSandboxPanel({ missionSlug, onExecuted }: HttpSandboxPanelProps) {
   const { t } = useTranslation();
   const [method, setMethod] = useState('GET');
   const [path, setPath] = useState('/products');
@@ -136,6 +137,7 @@ export default function HttpSandboxPanel({ missionSlug }: HttpSandboxPanelProps)
         body: parsedBody
       });
       setResponse(res);
+      onExecuted?.();
     } catch (error) {
       setResponse({
         statusCode: 500,
