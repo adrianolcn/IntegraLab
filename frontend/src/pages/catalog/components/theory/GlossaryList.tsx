@@ -41,9 +41,9 @@ export default function GlossaryList({ glossaryJson }: GlossaryListProps) {
           <div key={rowIndex} className="grid grid-cols-1 gap-6 xl:grid-cols-2 xl:gap-y-0 xl:grid-rows-[auto_auto_1fr_auto]">
             {row.map((item, itemIndex) => (
               <div key={`${item.term}-${itemIndex}`} className="rounded-xl border border-borderSubtle bg-white p-5 shadow-sm transition-colors hover:border-indigo-300 dark:bg-slate-900/50 dark:hover:border-indigo-700 xl:row-span-4 xl:grid xl:[grid-template-rows:subgrid]">
-                <dt className="mb-1 flex flex-wrap items-baseline gap-2 text-lg font-extrabold text-indigo-700 dark:text-indigo-400">
+                <dt className="mb-1 flex flex-col items-start gap-1 text-lg font-extrabold text-indigo-700 dark:text-indigo-400">
                   {item.term}
-                  {item.acronym && <span className="break-words text-xs font-mono font-normal text-slate-500">({item.acronym})</span>}
+                  {item.acronym && <span className="block break-words text-xs font-mono font-normal text-slate-500">({item.acronym})</span>}
                 </dt>
                 <dd className="text-sm leading-relaxed text-textMain">{item.definition}</dd>
                 <div aria-hidden="true" className="hidden xl:block" />
