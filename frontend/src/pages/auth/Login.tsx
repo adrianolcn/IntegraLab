@@ -43,6 +43,7 @@ export default function Login() {
             {t('auth.welcome_back')}
           </h2>
         </div>
+        <Link to="/forgot-password" className="mt-4 block text-center text-primary-600 underline">{t('account.forgot')}</Link>
         <form className="mt-8 space-y-6" onSubmit={handleSubmit}>
           {error && (
             <div role="alert" className="bg-red-900/50 border border-red-500 text-red-200 px-4 py-3 rounded">

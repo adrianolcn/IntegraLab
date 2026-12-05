@@ -20,10 +20,12 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
     private final JwtService jwtService;
     private final UserDetailsService userDetailsService;
+    private final com.integralab.users.UserRepository users;
 
-    public JwtAuthenticationFilter(JwtService jwtService, UserDetailsService userDetailsService) {
+    public JwtAuthenticationFilter(JwtService jwtService, UserDetailsService userDetailsService, com.integralab.users.UserRepository users) {
         this.jwtService = jwtService;
         this.userDetailsService = userDetailsService;
+        this.users = users;
     }
 
     @Override
@@ -47,7 +49,9 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             userEmail = jwtService.extractUsername(jwt);
             if (userEmail != null && SecurityContextHolder.getContext().getAuthentication() == null) {
                 UserDetails userDetails = this.userDetailsService.loadUserByUsername(userEmail);
-                if (jwtService.isTokenValid(jwt, userDetails)) {
+                Integer tokenVersion = jwtService.extractClaim(jwt, c -> c.get("version", Integer.class));
+                int currentVersion = users.findByEmail(userEmail).orElseThrow().getAuthVersion();
+                if (jwtService.isTokenValid(jwt, userDetails) && currentVersion == (tokenVersion == null ? 0 : tokenVersion)) {
                     UsernamePasswordAuthenticationToken authToken = new UsernamePasswordAuthenticationToken(
                             userDetails,
                             null,

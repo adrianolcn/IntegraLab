@@ -65,6 +65,7 @@ export interface UserDto {
   role: string;
   totalXp: number;
   level: number;
+  emailVerified?: boolean;
 }
 
 export interface AuthResponse {
@@ -227,15 +228,49 @@ function getHeaders(token?: string | null) {
   return headers;
 }
 
+export class ApiError extends Error {
+  status: number;
+  code: string;
+  constructor(message: string, status: number, code: string) { super(message); this.status = status; this.code = code; }
+}
+
+async function apiFetch(input: RequestInfo | URL, init?: RequestInit): Promise<Response> {
+  const response = await fetch(input, init);
+  if (response.ok) return response;
+  let message = 'Request failed';
+  let code = 'REQUEST_FAILED';
+  try {
+    const body = await response.clone().json();
+    message = typeof body === 'string' ? body : body.message || message;
+    code = body.code || code;
+  } catch {
+    message = (await response.text()).trim() || message;
+  }
+  if (response.status === 401 && new Headers(init?.headers).get('Authorization') === `Bearer ${localStorage.getItem('integralab-token')}`) {
+    window.dispatchEvent(new Event('integralab:unauthorized'));
+  }
+  throw new ApiError(message, response.status, code);
+}
+
 export const api = {
+  async logout(token: string): Promise<void> {
+    await apiFetch(`${API_BASE_URL}/api/auth/logout`, { method: 'POST', headers: getHeaders(token), signal: AbortSignal.timeout(10000) });
+  },
+  async accountAction(action: string, data: Record<string, string> = {}): Promise<void> {
+    const paths: Record<string, string> = {
+      forgot: '/api/auth/forgot-password', reset: '/api/auth/reset-password', verify: '/api/auth/verify-email',
+      requestVerification: '/api/account/request-verification', change: '/api/account/password',
+    };
+    await apiFetch(`${API_BASE_URL}${paths[action]}`, { method: 'POST', headers: getHeaders(), body: JSON.stringify(data), signal: AbortSignal.timeout(15000) });
+  },
   async getHealth(): Promise<HealthResponse> {
-    const response = await fetch(`${API_BASE_URL}/api/health`);
+    const response = await apiFetch(`${API_BASE_URL}/api/health`);
     if (!response.ok) throw new Error('Network response was not ok');
     return response.json();
   },
 
   async login(data: LoginRequest): Promise<AuthResponse> {
-    const response = await fetch(`${API_BASE_URL}/api/auth/login`, {
+    const response = await apiFetch(`${API_BASE_URL}/api/auth/login`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(data),
@@ -245,7 +280,7 @@ export const api = {
   },
 
   async register(data: RegisterRequest): Promise<AuthResponse> {
-    const response = await fetch(`${API_BASE_URL}/api/auth/register`, {
+    const response = await apiFetch(`${API_BASE_URL}/api/auth/register`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(data),
@@ -255,7 +290,7 @@ export const api = {
   },
 
   async getMe(token?: string): Promise<UserDto> {
-    const response = await fetch(`${API_BASE_URL}/api/me`, {
+    const response = await apiFetch(`${API_BASE_URL}/api/me`, {
       headers: getHeaders(token),
     });
     if (!response.ok) throw new Error('Not authenticated');
@@ -263,74 +298,74 @@ export const api = {
   },
 
   async getTracks(): Promise<Track[]> {
-    const response = await fetch(`${API_BASE_URL}/api/tracks`, { headers: getHeaders() });
+    const response = await apiFetch(`${API_BASE_URL}/api/tracks`, { headers: getHeaders() });
     if (!response.ok) throw new Error('Failed to fetch tracks');
     return response.json();
   },
 
   async getTrackBySlug(slug: string): Promise<Track> {
-    const response = await fetch(`${API_BASE_URL}/api/tracks/slug/${slug}`, { headers: getHeaders() });
+    const response = await apiFetch(`${API_BASE_URL}/api/tracks/slug/${slug}`, { headers: getHeaders() });
     if (!response.ok) throw new Error('Track not found');
     return response.json();
   },
 
   async getTrackById(trackId: string): Promise<Track> {
-    const response = await fetch(`${API_BASE_URL}/api/tracks/${trackId}`, { headers: getHeaders() });
+    const response = await apiFetch(`${API_BASE_URL}/api/tracks/${trackId}`, { headers: getHeaders() });
     if (!response.ok) throw new Error('Track not found');
     return response.json();
   },
 
   async getModulesByTrackId(trackId: string): Promise<LearningModule[]> {
-    const response = await fetch(`${API_BASE_URL}/api/tracks/${trackId}/modules`, { headers: getHeaders() });
+    const response = await apiFetch(`${API_BASE_URL}/api/tracks/${trackId}/modules`, { headers: getHeaders() });
     if (!response.ok) throw new Error('Failed to fetch modules');
     return response.json();
   },
 
   async getModuleById(moduleId: string): Promise<LearningModule> {
-    const response = await fetch(`${API_BASE_URL}/api/modules/${moduleId}`, { headers: getHeaders() });
+    const response = await apiFetch(`${API_BASE_URL}/api/modules/${moduleId}`, { headers: getHeaders() });
     if (!response.ok) throw new Error('Module not found');
     return response.json();
   },
 
   async getMissionsByModuleId(moduleId: string): Promise<Mission[]> {
-    const response = await fetch(`${API_BASE_URL}/api/modules/${moduleId}/missions`, { headers: getHeaders() });
+    const response = await apiFetch(`${API_BASE_URL}/api/modules/${moduleId}/missions`, { headers: getHeaders() });
     if (!response.ok) throw new Error('Failed to fetch missions');
     return response.json();
   },
 
   async getMissionBySlug(slug: string): Promise<Mission> {
-    const response = await fetch(`${API_BASE_URL}/api/missions/slug/${slug}`, { headers: getHeaders() });
+    const response = await apiFetch(`${API_BASE_URL}/api/missions/slug/${slug}`, { headers: getHeaders() });
     if (!response.ok) throw new Error('Mission not found');
     return response.json();
   },
 
   async getGuidedSteps(missionId: string): Promise<GuidedStep[]> {
-    const response = await fetch(`${API_BASE_URL}/api/missions/${missionId}/guided-steps`, { headers: getHeaders() });
+    const response = await apiFetch(`${API_BASE_URL}/api/missions/${missionId}/guided-steps`, { headers: getHeaders() });
     if (!response.ok) throw new Error('Failed to fetch guided steps');
     return response.json();
   },
 
   async getMissionScenario(missionId: string): Promise<MissionScenario> {
-    const response = await fetch(`${API_BASE_URL}/api/missions/${missionId}/scenario`, { headers: getHeaders() });
+    const response = await apiFetch(`${API_BASE_URL}/api/missions/${missionId}/scenario`, { headers: getHeaders() });
     if (!response.ok) throw new Error('Failed to fetch scenario');
     return response.json();
   },
 
   async getMissionOptions(missionId: string): Promise<MissionOption[]> {
-    const response = await fetch(`${API_BASE_URL}/api/missions/${missionId}/options`, { headers: getHeaders() });
+    const response = await apiFetch(`${API_BASE_URL}/api/missions/${missionId}/options`, { headers: getHeaders() });
     if (response.status === 401 || response.status === 403) throw new Error('Not authenticated');
     if (!response.ok) return [];
     return response.json();
   },
 
   async getMissionAccess(missionId: string): Promise<MissionAccessResponse> {
-    const response = await fetch(`${API_BASE_URL}/api/missions/${missionId}/access`, { headers: getHeaders() });
+    const response = await apiFetch(`${API_BASE_URL}/api/missions/${missionId}/access`, { headers: getHeaders() });
     if (!response.ok) throw new Error('Failed to fetch access status');
     return response.json();
   },
 
   async checkGuidedStep(missionId: string, stepId: string, answer: string): Promise<CheckpointResultResponse> {
-    const response = await fetch(`${API_BASE_URL}/api/missions/${missionId}/guided-steps/${stepId}/check`, {
+    const response = await apiFetch(`${API_BASE_URL}/api/missions/${missionId}/guided-steps/${stepId}/check`, {
       method: 'POST',
       headers: getHeaders(),
       body: JSON.stringify({ answer })
@@ -340,7 +375,7 @@ export const api = {
   },
 
   async submitAttempt(missionId: string, answer: string): Promise<AttemptResultResponse> {
-    const response = await fetch(`${API_BASE_URL}/api/missions/${missionId}/attempts`, {
+    const response = await apiFetch(`${API_BASE_URL}/api/missions/${missionId}/attempts`, {
       method: 'POST',
       headers: getHeaders(),
       body: JSON.stringify({ answer }),
@@ -350,37 +385,37 @@ export const api = {
   },
 
   async getTheoryLessonsByModuleSlug(slug: string): Promise<TheoryLesson[]> {
-    const response = await fetch(`${API_BASE_URL}/api/modules/slug/${slug}/lessons`, { headers: getHeaders() });
+    const response = await apiFetch(`${API_BASE_URL}/api/modules/slug/${slug}/lessons`, { headers: getHeaders() });
     if (!response.ok) throw new Error('Failed to fetch lessons');
     return response.json();
   },
 
   async getTheoryLessonsByModuleId(moduleId: string): Promise<TheoryLesson[]> {
-    const response = await fetch(`${API_BASE_URL}/api/modules/${moduleId}/lessons`, { headers: getHeaders() });
+    const response = await apiFetch(`${API_BASE_URL}/api/modules/${moduleId}/lessons`, { headers: getHeaders() });
     if (!response.ok) throw new Error('Failed to fetch lessons');
     return response.json();
   },
 
   async getTheoryLessonById(id: string): Promise<TheoryLesson> {
-    const response = await fetch(`${API_BASE_URL}/api/lessons/${id}`, { headers: getHeaders() });
+    const response = await apiFetch(`${API_BASE_URL}/api/lessons/${id}`, { headers: getHeaders() });
     if (!response.ok) throw new Error('Failed to fetch lesson');
     return response.json();
   },
 
   async getMyProgress(): Promise<ProgressResponse> {
-    const response = await fetch(`${API_BASE_URL}/api/progress/me`, { headers: getHeaders() });
+    const response = await apiFetch(`${API_BASE_URL}/api/progress/me`, { headers: getHeaders() });
     if (!response.ok) throw new Error('Failed to fetch progress');
     return response.json();
   },
 
   async getMyBadges(): Promise<BadgeSummary[]> {
-    const response = await fetch(`${API_BASE_URL}/api/badges/me`, { headers: getHeaders() });
+    const response = await apiFetch(`${API_BASE_URL}/api/badges/me`, { headers: getHeaders() });
     if (!response.ok) throw new Error('Failed to fetch badges');
     return response.json();
   },
 
   async runSandboxRequest(requestData: SandboxRequest): Promise<SandboxResponse> {
-    const response = await fetch(`${API_BASE_URL}/api/sandbox/http/request`, {
+    const response = await apiFetch(`${API_BASE_URL}/api/sandbox/http/request`, {
       method: 'POST',
       headers: getHeaders(),
       body: JSON.stringify(requestData)
@@ -398,31 +433,31 @@ export const api = {
   },
 
   async getMyTheoryProgress(): Promise<TheoryProgress[]> {
-    const response = await fetch(`${API_BASE_URL}/api/theory-progress/me`, { headers: getHeaders() });
+    const response = await apiFetch(`${API_BASE_URL}/api/theory-progress/me`, { headers: getHeaders() });
     if (!response.ok) throw new Error('Failed to fetch theory progress');
     return response.json();
   },
 
   async getLessonProgress(lessonId: string): Promise<TheoryProgress> {
-    const response = await fetch(`${API_BASE_URL}/api/theory-progress/me/lessons/${lessonId}`, { headers: getHeaders() });
+    const response = await apiFetch(`${API_BASE_URL}/api/theory-progress/me/lessons/${lessonId}`, { headers: getHeaders() });
     if (!response.ok) throw new Error('Failed to fetch lesson progress');
     return response.json();
   },
 
   async markLessonOpened(lessonId: string): Promise<TheoryProgress> {
-    const response = await fetch(`${API_BASE_URL}/api/theory-progress/lessons/${lessonId}/opened`, { method: 'POST', headers: getHeaders() });
+    const response = await apiFetch(`${API_BASE_URL}/api/theory-progress/lessons/${lessonId}/opened`, { method: 'POST', headers: getHeaders() });
     if (!response.ok) throw new Error('Failed to mark lesson opened');
     return response.json();
   },
 
   async markLessonCompleted(lessonId: string): Promise<TheoryProgress> {
-    const response = await fetch(`${API_BASE_URL}/api/theory-progress/lessons/${lessonId}/complete`, { method: 'POST', headers: getHeaders() });
+    const response = await apiFetch(`${API_BASE_URL}/api/theory-progress/lessons/${lessonId}/complete`, { method: 'POST', headers: getHeaders() });
     if (!response.ok) throw new Error('Failed to mark lesson completed');
     return response.json();
   },
 
   async recordQuizResult(lessonId: string, answers: number[]): Promise<TheoryProgress> {
-    const response = await fetch(`${API_BASE_URL}/api/theory-progress/lessons/${lessonId}/quiz`, {
+    const response = await apiFetch(`${API_BASE_URL}/api/theory-progress/lessons/${lessonId}/quiz`, {
       method: 'POST',
       headers: getHeaders(),
       body: JSON.stringify({ answers }),
@@ -432,7 +467,7 @@ export const api = {
   },
 
   async markSandboxUsed(lessonId: string): Promise<TheoryProgress> {
-    const response = await fetch(`${API_BASE_URL}/api/theory-progress/lessons/${lessonId}/sandbox-used`, { method: 'POST', headers: getHeaders() });
+    const response = await apiFetch(`${API_BASE_URL}/api/theory-progress/lessons/${lessonId}/sandbox-used`, { method: 'POST', headers: getHeaders() });
     if (!response.ok) throw new Error('Failed to mark sandbox used');
     return response.json();
   }

@@ -9,6 +9,7 @@ import './i18n';
 const Requestia = lazy(() => import('./pages/Requestia'));
 const LearningJourney = lazy(() => import('./pages/LearningJourney'));
 const SystemStatus = lazy(() => import('./pages/SystemStatus'));
+const AccountAction = lazy(() => import('./pages/auth/AccountAction'));
 const Login = lazy(() => import('./pages/auth/Login'));
 const Register = lazy(() => import('./pages/auth/Register'));
 const Dashboard = lazy(() => import('./pages/dashboard/Dashboard'));
@@ -63,6 +64,10 @@ function AppRoutes() {
               <Route path="/status" element={<SystemStatus />} />
               <Route path="/login" element={<Login />} />
               <Route path="/register" element={<Register />} />
+              <Route path="/forgot-password" element={<AccountAction mode="forgot" />} />
+              <Route path="/reset-password" element={<AccountAction mode="reset" />} />
+              <Route path="/verify-email" element={<AccountAction mode="verify" />} />
+              <Route path="/account" element={<PrivateRoute><AccountAction mode="change" /></PrivateRoute>} />
               
               {/* Catalog / Public (for now, until Phase 2 makes it strictly private) */}
               <Route path="/tracks" element={<Tracks />} />

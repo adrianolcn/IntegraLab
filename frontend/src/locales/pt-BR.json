@@ -1,4 +1,23 @@
 {
+  "account": {
+    "emailUnavailable": "Não foi possível enviar o e-mail agora. Tente mais tarde ou entre em contato com o suporte.",
+    "title": "Minha conta",
+    "forgot": "Esqueci minha senha",
+    "reset": "Redefinir senha",
+    "verify": "Confirmar e-mail",
+    "currentPassword": "Senha atual",
+    "newPassword": "Nova senha",
+    "passwordHint": "Use pelo menos 12 caracteres e no máximo 72 bytes em UTF-8.",
+    "submit": "Enviar",
+    "sending": "Enviando...",
+    "requested": "Se a solicitação for válida, você receberá um e-mail com o próximo passo.",
+    "completed": "Operação concluída. Entre novamente para atualizar sua conta.",
+    "failed": "Não foi possível concluir a operação.",
+    "missingToken": "O link está incompleto. Solicite um novo e-mail.",
+    "verified": "E-mail confirmado",
+    "unverified": "E-mail ainda não confirmado",
+    "requestVerification": "Enviar confirmação de e-mail"
+  },
   "theoryProgress": {
     "saved": "Progresso salvo",
     "saveError": "Não foi possível salvar seu progresso.",

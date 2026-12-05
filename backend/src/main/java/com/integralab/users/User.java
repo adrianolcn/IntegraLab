@@ -33,6 +33,12 @@ public class User {
     @Column(nullable = false)
     private Integer level = 1;
 
+    @Column(name = "auth_version", nullable = false)
+    private int authVersion;
+
+    @Column(name = "email_verified", nullable = false)
+    private boolean emailVerified;
+
     @CreationTimestamp
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;
@@ -50,6 +56,11 @@ public class User {
     }
 
     public UUID getId() { return id; }
+    public int getAuthVersion() { return authVersion; }
+    public void revokeSessions() { authVersion++; }
+    public boolean isEmailVerified() { return emailVerified; }
+    public void verifyEmail() { emailVerified = true; }
+    public void changePassword(String encodedPassword) { passwordHash = encodedPassword; revokeSessions(); }
     public String getName() { return name; }
     public String getEmail() { return email; }
     public String getPasswordHash() { return passwordHash; }

@@ -78,6 +78,9 @@ export default function Register() {
               <input
                 id="register-password"
                 type="password"
+                minLength={12}
+                maxLength={72}
+                autoComplete="new-password"
                 required
                 className="appearance-none relative block w-full px-3 py-2 border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-900 dark:text-white rounded focus:outline-none focus:ring-primary-500 focus:border-primary-500 sm:text-sm transition-colors shadow-sm"
                 value={password}

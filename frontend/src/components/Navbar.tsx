@@ -27,6 +27,7 @@ export default function Navbar() {
 
   if (user) {
     links.push({ name: t('nav.dashboard'), path: '/dashboard' });
+    links.push({ name: t('account.title'), path: '/account' });
   }
 
   const handleLogout = () => {
