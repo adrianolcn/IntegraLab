@@ -8,6 +8,8 @@ Os PRs #1 a #9 foram integrados à `main` em 05/12/2026, na ordem abaixo, com me
 
 As branches `delivery/*` organizaram o trabalho anterior de `platform/*` e as correções encontradas durante a validação. As branches originais foram preservadas. A publicação em produção continua pendente de acesso às contas de hospedagem e dos testes no ambiente publicado.
 
+Após os merges, [Frontend CI](https://github.com/adrianolcn/IntegraLab/actions/runs/47536631770) e [Learning Integration CI](https://github.com/adrianolcn/IntegraLab/actions/runs/47536631791) passaram na `main` em `6114203`. O [Backend CI](https://github.com/adrianolcn/IntegraLab/actions/runs/47536604213) passou em `db9d879`, último merge que alterou o backend.
+
 Cada PR compara sua entrega com a anterior. A etapa da trilha HTTP, antes separada da sequência de frontend, agora é ancestral das etapas seguintes.
 
 ## PRs, branches e escopos
