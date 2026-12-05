@@ -25,7 +25,15 @@
     "dashboard": "Dashboard",
     "login": "Log in",
     "register": "Sign up",
-    "logout": "Log out"
+    "logout": "Log out",
+    "main_navigation": "Main navigation",
+    "open_menu": "Open menu",
+    "close_menu": "Close menu",
+    "change_language": "Change language",
+    "appearance": "Appearance",
+    "light_theme": "Light theme",
+    "system_theme": "System theme",
+    "dark_theme": "Dark theme"
   },
   "auth": {
     "welcome_back": "Welcome back",
@@ -533,6 +541,9 @@
     "method": "Method",
     "path": "Path",
     "headers": "Headers",
+    "header_name": "Header name",
+    "header_value": "Header value",
+    "removeHeader": "Remove header",
     "addHeader": "Add Header",
     "useDemoToken": "Use demo token",
     "useJson": "Use Content-Type JSON",

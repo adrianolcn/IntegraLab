@@ -170,8 +170,9 @@ export default function HttpSandboxPanel({ missionSlug }: HttpSandboxPanelProps)
         {/* Method & Path */}
         <div className="flex flex-col sm:flex-row gap-4 mb-4">
           <div className="w-full sm:w-1/3">
-            <label className="block text-xs font-bold text-textMuted uppercase mb-1">{t('sandbox.method')}</label>
+            <label htmlFor="sandbox-method" className="block text-xs font-bold text-textMuted uppercase mb-1">{t('sandbox.method')}</label>
             <select 
+              id="sandbox-method"
               value={method} 
               onChange={(e) => setMethod(e.target.value)}
               className="w-full bg-white dark:bg-slate-800 border border-borderStrong rounded-md px-3 py-2 text-textPrimary focus:ring-2 focus:ring-primary-500 outline-none transition-colors"
@@ -182,8 +183,9 @@ export default function HttpSandboxPanel({ missionSlug }: HttpSandboxPanelProps)
             </select>
           </div>
           <div className="w-full sm:w-2/3">
-            <label className="block text-xs font-bold text-textMuted uppercase mb-1">{t('sandbox.path')}</label>
+            <label htmlFor="sandbox-path" className="block text-xs font-bold text-textMuted uppercase mb-1">{t('sandbox.path')}</label>
             <input 
+              id="sandbox-path"
               type="text" 
               value={path} 
               onChange={(e) => setPath(e.target.value)}
@@ -196,41 +198,46 @@ export default function HttpSandboxPanel({ missionSlug }: HttpSandboxPanelProps)
         {/* Headers */}
         <div className="mb-4">
           <div className="flex justify-between items-center mb-1">
-            <label className="block text-xs font-bold text-textMuted uppercase">{t('sandbox.headers')}</label>
-            <button onClick={handleAddHeader} className="text-xs text-primary-600 hover:text-primary-500 dark:text-primary-400 font-medium">
+            <p id="sandbox-headers-label" className="block text-xs font-bold text-textMuted uppercase">{t('sandbox.headers')}</p>
+            <button type="button" onClick={handleAddHeader} className="text-xs text-primary-600 hover:text-primary-500 dark:text-primary-400 font-medium">
               + {t('sandbox.addHeader')}
             </button>
           </div>
           
           <div className="space-y-2 mb-2">
             {headers.map((h, i) => (
-              <div key={i} className="flex gap-2">
+              <div key={i} role="group" aria-labelledby={`sandbox-headers-label-${i}`} className="flex gap-2">
+                <span id={`sandbox-headers-label-${i}`} className="sr-only">{t('sandbox.headers')} {i + 1}</span>
+                <label htmlFor={`sandbox-header-key-${i}`} className="sr-only">{t('sandbox.header_name', 'Nome do header')} {i + 1}</label>
                 <input 
+                  id={`sandbox-header-key-${i}`}
                   type="text" 
                   value={h.key} 
                   onChange={(e) => handleHeaderChange(i, 'key', e.target.value)}
                   placeholder="Key"
-                  className="w-1/3 bg-white dark:bg-slate-800 border border-borderStrong rounded-md px-2 py-1.5 text-sm font-mono text-textPrimary outline-none transition-colors"
+                  className="w-1/3 bg-white dark:bg-slate-800 border border-borderStrong rounded-md px-2 py-1.5 text-sm font-mono text-textPrimary outline-none transition-colors focus:ring-2 focus:ring-primary-500"
                 />
+                <label htmlFor={`sandbox-header-value-${i}`} className="sr-only">{t('sandbox.header_value', 'Valor do header')} {i + 1}</label>
                 <input 
+                  id={`sandbox-header-value-${i}`}
                   type="text" 
                   value={h.value} 
                   onChange={(e) => handleHeaderChange(i, 'value', e.target.value)}
                   placeholder="Value"
-                  className="flex-1 bg-white dark:bg-slate-800 border border-borderStrong rounded-md px-2 py-1.5 text-sm font-mono text-textPrimary outline-none transition-colors"
+                  className="flex-1 bg-white dark:bg-slate-800 border border-borderStrong rounded-md px-2 py-1.5 text-sm font-mono text-textPrimary outline-none transition-colors focus:ring-2 focus:ring-primary-500"
                 />
-                <button onClick={() => handleRemoveHeader(i)} className="text-red-500 hover:text-red-600 px-2">
-                  <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12"/></svg>
+                <button type="button" onClick={() => handleRemoveHeader(i)} aria-label={`${t('sandbox.removeHeader', 'Remover header')} ${i + 1}`} className="text-red-500 hover:text-red-600 px-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary-500">
+                  <svg aria-hidden="true" className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12"/></svg>
                 </button>
               </div>
             ))}
           </div>
           
           <div className="flex flex-wrap gap-2">
-            <button onClick={() => setHeaders([...headers, { key: 'Authorization', value: 'Bearer demo-token' }])} className="text-[10px] bg-slate-200 dark:bg-slate-700 text-textSecondary px-2 py-1 rounded hover:bg-slate-300 dark:hover:bg-slate-600 transition-colors">
+            <button type="button" onClick={() => setHeaders([...headers, { key: 'Authorization', value: 'Bearer demo-token' }])} className="text-[10px] bg-slate-200 dark:bg-slate-700 text-textSecondary px-2 py-1 rounded hover:bg-slate-300 dark:hover:bg-slate-600 transition-colors">
               + {t('sandbox.useDemoToken', 'Use demo token')}
             </button>
-            <button onClick={() => setHeaders([...headers, { key: 'Content-Type', value: 'application/json' }])} className="text-[10px] bg-slate-200 dark:bg-slate-700 text-textSecondary px-2 py-1 rounded hover:bg-slate-300 dark:hover:bg-slate-600 transition-colors">
+            <button type="button" onClick={() => setHeaders([...headers, { key: 'Content-Type', value: 'application/json' }])} className="text-[10px] bg-slate-200 dark:bg-slate-700 text-textSecondary px-2 py-1 rounded hover:bg-slate-300 dark:hover:bg-slate-600 transition-colors">
               + {t('sandbox.useJson', 'Use JSON')}
             </button>
           </div>
@@ -238,8 +245,9 @@ export default function HttpSandboxPanel({ missionSlug }: HttpSandboxPanelProps)
 
         {/* Body */}
         <div className="mb-6 flex-1 flex flex-col">
-          <label className="block text-xs font-bold text-textMuted uppercase mb-1">{t('sandbox.body')}</label>
+          <label htmlFor="sandbox-body" className="block text-xs font-bold text-textMuted uppercase mb-1">{t('sandbox.body')}</label>
           <textarea 
+            id="sandbox-body"
             value={body}
             onChange={(e) => setBody(e.target.value)}
             placeholder="{\n  \n}"
@@ -250,7 +258,9 @@ export default function HttpSandboxPanel({ missionSlug }: HttpSandboxPanelProps)
         <div className="flex gap-3 mt-auto">
           {hasPreset && (
             <button 
+              type="button"
               onClick={() => applyPreset(currentPreset)}
+              aria-label={t('sandbox.restorePreset', 'Restaurar preset')}
               className="py-3 px-4 bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-300 dark:hover:bg-slate-700 rounded-md font-bold transition-colors shadow-sm"
               title={t('sandbox.restorePreset', 'Restaurar preset')}
             >
@@ -258,6 +268,7 @@ export default function HttpSandboxPanel({ missionSlug }: HttpSandboxPanelProps)
             </button>
           )}
           <button 
+            type="button"
             onClick={handleRun} 
             disabled={loading}
             className="flex-1 py-3 bg-primary-600 hover:bg-primary-500 disabled:opacity-50 text-white rounded-md font-bold shadow-md transition-colors"
@@ -275,7 +286,7 @@ export default function HttpSandboxPanel({ missionSlug }: HttpSandboxPanelProps)
               <h4 className="text-sm font-bold text-textSecondary uppercase">{t('sandbox.response')}</h4>
               <div className="flex items-center gap-2">
                 <span className="text-xs text-textMuted uppercase">{t('sandbox.status')}</span>
-                <span className={`px-2 py-0.5 rounded text-sm font-mono font-bold text-white ${response.statusCode >= 400 ? 'bg-red-500' : 'bg-emerald-500'}`}>
+                <span role="status" aria-live="polite" className={`px-2 py-0.5 rounded text-sm font-mono font-bold text-white ${response.statusCode >= 400 ? 'bg-red-500' : 'bg-emerald-500'}`}>
                   {response.statusCode} {response.statusText}
                 </span>
               </div>
