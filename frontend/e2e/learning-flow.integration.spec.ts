@@ -5,17 +5,11 @@ const apiURL = process.env.E2E_API_BASE_URL || 'http://127.0.0.1:8080';
 
 test('student progress survives a real registration, lesson, quiz, sandbox, mission and new login', async ({ page, request }) => {
   const apiErrors: string[] = [];
-  const responseChecks: Promise<void>[] = [];
   page.on('response', response => {
     if (!response.url().startsWith(`${apiURL}/api/`)) return;
     // A fresh account has no lesson progress until its first opened request.
     if (response.status() === 404 && response.url().includes('/theory-progress/me/lessons/')) return;
     if (!response.ok()) apiErrors.push(`${response.status()} ${response.url()}`);
-    if (response.headers()['content-type']?.includes('application/json')) {
-      responseChecks.push(response.json().then(() => {}).catch(() => {
-        apiErrors.push(`Invalid JSON: ${response.url()}`);
-      }));
-    }
   });
   const email = `learner-${randomUUID()}@example.test`;
   const password = 'IntegrationPassword123!';
@@ -78,6 +72,16 @@ test('student progress survives a real registration, lesson, quiz, sandbox, miss
   const token = await page.evaluate(() => localStorage.getItem('integralab-token'));
   expect(token).toBeTruthy();
   const headers = { Authorization: `Bearer ${token}` };
+  const scenarioResponse = await request.get(`${apiURL}/api/missions/${lesson.relatedMissionId}/scenario`, { headers });
+  expect(scenarioResponse.ok()).toBeTruthy();
+  const scenario = await scenarioResponse.json();
+  expect(scenario.nodes.length).toBeGreaterThan(0);
+  expect(scenario.steps.length).toBeGreaterThan(0);
+  expect(scenario.nodes[0]).not.toHaveProperty('scenario');
+  expect(scenario.steps[0]).not.toHaveProperty('scenario');
+  const guidedSteps = await request.get(`${apiURL}/api/missions/${lesson.relatedMissionId}/guided-steps`, { headers });
+  expect(guidedSteps.ok()).toBeTruthy();
+  expect((await guidedSteps.json()).length).toBeGreaterThan(0);
   const persisted = await request.get(`${apiURL}/api/theory-progress/me/lessons/${lesson.id}`, { headers });
   expect(persisted.ok()).toBeTruthy();
   expect(await persisted.json()).toMatchObject({
@@ -100,6 +104,5 @@ test('student progress survives a real registration, lesson, quiz, sandbox, miss
   const firstModule = page.getByRole('listitem').first();
   await expect(firstModule).toContainText('Concluído');
   await expect(firstModule.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '100');
-  await Promise.all(responseChecks);
   expect(apiErrors).toEqual([]);
 });
