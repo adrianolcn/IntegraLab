@@ -386,3 +386,32 @@ test('password recovery shows an actionable error when email is unavailable', as
   await page.getByRole('button', { name: 'Enviar', exact: true }).click();
   await expect(page.getByRole('alert')).toContainText('Não foi possível enviar o e-mail agora.');
 });
+
+for (const locale of ['pt', 'en']) {
+  for (const theme of ['light', 'dark']) {
+    for (const width of [390, 1280]) {
+      test(`core pages expose labels, keyboard focus and fit ${width}px in ${locale}/${theme}`, async ({ page }) => {
+        await mockApi(page);
+        await page.setViewportSize({ width, height: 900 });
+        await page.addInitScript(({ locale, theme }) => {
+          localStorage.setItem('integralab_locale', locale);
+          localStorage.setItem('integralab_theme', theme);
+        }, { locale, theme });
+        for (const path of ['/login', '/register', '/forgot-password', '/requestia', '/jornada']) {
+          await page.goto(path);
+          await expect(page.locator('main').getByRole('heading').first()).toBeVisible();
+          await expect(page.locator('html')).toHaveAttribute('lang', locale === 'pt' ? 'pt-BR' : 'en');
+          await expect.poll(() => page.evaluate(() => document.documentElement.classList.contains('dark'))).toBe(theme === 'dark');
+          expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBeTruthy();
+          for (const input of await page.locator('main input:visible').all()) {
+            const id = await input.getAttribute('id');
+            expect(id).toBeTruthy();
+            await expect(page.locator(`label[for="${id}"]`)).toBeVisible();
+          }
+          await page.keyboard.press('Tab');
+          expect(await page.evaluate(() => document.activeElement?.tagName)).not.toBe('BODY');
+        }
+      });
+    }
+  }
+}
