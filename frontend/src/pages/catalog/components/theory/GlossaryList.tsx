@@ -38,14 +38,15 @@ export default function GlossaryList({ glossaryJson }: GlossaryListProps) {
       </h3>
       <div className="grid grid-cols-1 gap-6 xl:auto-rows-fr">
         {rows.map((row, rowIndex) => (
-          <div key={rowIndex} className="grid grid-cols-1 gap-6 xl:grid-cols-2 xl:gap-y-0 xl:grid-rows-[auto_auto_auto]">
+          <div key={rowIndex} className="grid grid-cols-1 gap-6 xl:grid-cols-2 xl:gap-y-0 xl:grid-rows-[auto_auto_1fr_auto]">
             {row.map((item, itemIndex) => (
-              <div key={`${item.term}-${itemIndex}`} className="rounded-xl border border-borderSubtle bg-white p-5 shadow-sm transition-colors hover:border-indigo-300 dark:bg-slate-900/50 dark:hover:border-indigo-700 xl:row-span-3 xl:grid xl:[grid-template-rows:subgrid]">
+              <div key={`${item.term}-${itemIndex}`} className="rounded-xl border border-borderSubtle bg-white p-5 shadow-sm transition-colors hover:border-indigo-300 dark:bg-slate-900/50 dark:hover:border-indigo-700 xl:row-span-4 xl:grid xl:[grid-template-rows:subgrid]">
                 <dt className="mb-1 flex flex-wrap items-baseline gap-2 text-lg font-extrabold text-indigo-700 dark:text-indigo-400">
                   {item.term}
                   {item.acronym && <span className="break-words text-xs font-mono font-normal text-slate-500">({item.acronym})</span>}
                 </dt>
                 <dd className="text-sm leading-relaxed text-textMain">{item.definition}</dd>
+                <div aria-hidden="true" className="hidden xl:block" />
 
                 {(item.importance || item.example || item.lessonContext) && (
                   <dd className="space-y-2 border-t border-borderSubtle pt-3">
