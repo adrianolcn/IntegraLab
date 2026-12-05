@@ -235,7 +235,7 @@ export class ApiError extends Error {
 }
 
 async function apiFetch(input: RequestInfo | URL, init?: RequestInit): Promise<Response> {
-  const response = await fetch(input, init);
+  const response = await fetch(input, { ...init, signal: init?.signal || AbortSignal.timeout(15000) });
   if (response.ok) return response;
   let message = 'Request failed';
   let code = 'REQUEST_FAILED';
