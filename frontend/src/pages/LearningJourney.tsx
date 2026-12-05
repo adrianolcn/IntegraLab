@@ -1,95 +1,187 @@
-import { useTranslation } from 'react-i18next';
+import { useCallback, useEffect, useState } from 'react';
+import { Check, Circle, LoaderCircle, LockKeyhole, RotateCw } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
+import { useAuth } from '../contexts/AuthContext';
+import { api, type LearningModule, type Mission, type TheoryLesson, type TheoryProgress } from '../lib/api';
+
+type ModuleStatus = 'AVAILABLE' | 'IN_PROGRESS' | 'COMPLETED' | 'LOCKED';
+
+interface JourneyModule {
+  module: LearningModule;
+  lessons: TheoryLesson[];
+  missions: Mission[];
+  status: ModuleStatus;
+  completedSteps: number;
+  totalSteps: number;
+}
 
 export default function LearningJourney() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const { user } = useAuth();
+  const [modules, setModules] = useState<JourneyModule[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
+  const [reloadKey, setReloadKey] = useState(0);
 
-  const getStatusLabel = (status: string) => {
-    const s = status.toLowerCase();
-    if (s === 'available' || s === 'disponível') return t('status.available');
-    if (s === 'locked' || s === 'bloqueado') return t('status.locked');
-    if (s === 'coming_soon' || s === 'em breve') return t('status.coming_soon');
-    if (s === 'completed' || s === 'concluída') return t('status.completed');
-    return status;
+  const loadJourney = useCallback(async (signal: AbortSignal) => {
+    setIsLoading(true);
+    setLoadError(false);
+
+    try {
+      const track = await api.getTrackBySlug('fundamentos-apis-http');
+      const [trackModules, theoryProgress] = await Promise.all([
+        api.getModulesByTrackId(track.id),
+        user ? api.getMyTheoryProgress() : Promise.resolve([] as TheoryProgress[]),
+      ]);
+      const progressByLesson = new Map(theoryProgress.map((progress) => [progress.lessonId, progress]));
+
+      const journeyModules = await Promise.all(trackModules.map(async (module) => {
+        const [lessons, missions] = await Promise.all([
+          api.getTheoryLessonsByModuleId(module.id),
+          api.getMissionsByModuleId(module.id),
+        ]);
+        const missionAccess = user
+          ? await Promise.all(missions.map((mission) => api.getMissionAccess(mission.id)))
+          : [];
+        const completedLessons = lessons.filter((lesson) => progressByLesson.get(lesson.id)?.completedAt).length;
+        const completedMissions = missionAccess.filter((access) => access.accessStatus === 'COMPLETED').length;
+        const totalSteps = lessons.length + missions.length;
+        const completedSteps = completedLessons + completedMissions;
+        const hasStarted = lessons.some((lesson) => {
+          const progress = progressByLesson.get(lesson.id);
+          return Boolean(progress?.openedAt || progress?.completedAt || progress?.quizAttemptedAt);
+        }) || completedMissions > 0;
+
+        let status: ModuleStatus = 'AVAILABLE';
+        if (module.status.toUpperCase() === 'LOCKED') status = 'LOCKED';
+        else if (totalSteps > 0 && completedSteps === totalSteps) status = 'COMPLETED';
+        else if (hasStarted) status = 'IN_PROGRESS';
+
+        return { module, lessons, missions, status, completedSteps, totalSteps };
+      }));
+
+      if (!signal.aborted) setModules(journeyModules);
+    } catch (error) {
+      if (!signal.aborted) {
+        console.error('Failed to load the learning journey', error);
+        setLoadError(true);
+      }
+    } finally {
+      if (!signal.aborted) setIsLoading(false);
+    }
+  }, [user]);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    void loadJourney(controller.signal);
+    return () => controller.abort();
+  }, [loadJourney, reloadKey, i18n.language]);
+
+  const statusLabel = (status: ModuleStatus) => {
+    switch (status) {
+      case 'COMPLETED': return t('journey.completed', 'Concluído');
+      case 'IN_PROGRESS': return t('journey.in_progress', 'Em andamento');
+      case 'LOCKED': return t('journey.locked', 'Bloqueado');
+      default: return t('journey.available', 'Disponível');
+    }
   };
 
-  const modules = Array.from({ length: 14 }).map((_, i) => {
-    const id = i + 1;
-    let status = 'LOCKED';
-    if (id === 1) status = 'AVAILABLE';
-    if (id === 2) status = 'COMING_SOON';
-    
-    // We map topics dynamically since they are an array
-    const topics: string[] = t(`journey.modules.${id}.topics`, { returnObjects: true }) as string[];
-
-    return {
-      id,
-      title: t(`journey.modules.${id}.title`),
-      status,
-      content: topics
-    };
-  });
-
   return (
-    <div className="relative min-h-screen text-textMain py-16 px-4 sm:px-6 lg:px-8 overflow-hidden">
-      {/* Geometric Pattern Background */}
-
-      <div className="max-w-5xl mx-auto relative z-10">
-        <div className="mb-16 glass-panel-elevated p-10 rounded-3xl text-center relative overflow-hidden">
-          <h1 className="text-5xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-indigo-600 dark:from-blue-400 dark:to-indigo-600 mb-4 tracking-tight">
+    <div className="relative min-h-screen text-textMain px-4 py-12 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-5xl">
+        <header className="mb-10 rounded-3xl glass-panel-elevated p-6 text-center sm:p-10">
+          <h1 className="text-3xl font-extrabold tracking-tight text-primary-700 dark:text-primary-300 sm:text-5xl">
             {t('journey.title')}
           </h1>
-          <p className="text-xl text-textMuted max-w-3xl mx-auto leading-relaxed">
+          <p className="mx-auto mt-4 max-w-3xl text-base leading-relaxed text-textMuted sm:text-xl">
             {t('journey.subtitle')}
           </p>
-        </div>
+          {!user && (
+            <p className="mt-5 text-sm font-medium text-textMuted">
+              {t('journey.sign_in_progress', 'Entre na sua conta para acompanhar o que já concluiu.')}
+            </p>
+          )}
+        </header>
 
-        <div className="space-y-8 relative before:absolute before:inset-0 before:ml-5 before:-translate-x-px md:before:mx-auto md:before:translate-x-0 before:h-full before:w-0.5 before:bg-gradient-to-b before:from-transparent before:via-borderSubtle before:to-transparent">
-          {modules.map((mod) => {
-            const isAvailable = mod.status === 'AVAILABLE';
-            const isComingSoon = mod.status === 'COMING_SOON';
-            
-            return (
-              <div key={mod.id} className={`relative flex items-center justify-between md:justify-normal md:odd:flex-row-reverse group is-active`}>
-                <div className={`flex items-center justify-center w-10 h-10 rounded-full border-4 shadow shrink-0 md:order-1 md:group-odd:-translate-x-1/2 md:group-even:translate-x-1/2 
-                  ${isAvailable ? 'bg-blue-500 border-blue-200 dark:border-blue-900 shadow-blue-500/50' : isComingSoon ? 'bg-amber-500 border-amber-200 dark:border-amber-900 shadow-amber-500/50' : 'bg-slate-300 border-slate-100 dark:bg-slate-700 dark:border-slate-800'}`}>
-                  {isAvailable && <svg className="w-4 h-4 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" /></svg>}
-                  {!isAvailable && <span className="text-xs font-bold text-slate-700 dark:text-white">{mod.id}</span>}
-                </div>
-                
-                <div className={`w-[calc(100%-4rem)] md:w-[calc(50%-2.5rem)] p-6 rounded-2xl border backdrop-blur-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg
-                  ${isAvailable ? 'bg-white/90 dark:bg-surface/80 border-blue-300 dark:border-blue-500/30 hover:border-blue-400 dark:hover:border-blue-500/50 hover:shadow-blue-500/10' : 
-                    isComingSoon ? 'bg-white/80 dark:bg-surface/60 border-amber-300 dark:border-amber-500/20 hover:border-amber-400 dark:hover:border-amber-500/40' : 
-                    'bg-slate-50/50 dark:bg-slate-800/40 border-slate-200 dark:border-borderSubtle opacity-75 grayscale-[20%]'}`}>
-                  
-                  <div className="flex justify-between items-start mb-2">
-                    <h3 className={`text-xl font-bold ${isAvailable ? 'text-blue-600 dark:text-blue-300' : 'text-textMain'}`}>{mod.title}</h3>
-                    {isAvailable && <span className="px-2 py-1 text-xs font-semibold rounded bg-blue-100 text-blue-700 border border-blue-200 dark:bg-blue-500/20 dark:text-blue-300 dark:border-blue-500/30">{getStatusLabel(mod.status)}</span>}
-                    {isComingSoon && <span className="px-2 py-1 text-xs font-semibold rounded bg-amber-100 text-amber-700 border border-amber-200 dark:bg-amber-500/20 dark:text-amber-300 dark:border-amber-500/30">{getStatusLabel(mod.status)}</span>}
-                    {!isAvailable && !isComingSoon && <span className="px-2 py-1 text-xs font-semibold rounded bg-slate-200 text-slate-600 dark:bg-slate-700/50 dark:text-slate-400">{getStatusLabel(mod.status)}</span>}
-                  </div>
-                  
-                  <ul className="mt-4 space-y-2">
-                    {mod.content.map((item, idx) => (
-                      <li key={idx} className="flex items-start text-sm text-textMuted">
-                        <span className="mr-2 mt-1 w-1.5 h-1.5 rounded-full bg-slate-400 dark:bg-slate-500 shrink-0"></span>
-                        {item}
-                      </li>
-                    ))}
-                  </ul>
+        {isLoading ? (
+          <div className="flex items-center justify-center gap-3 py-16 text-textMuted" role="status">
+            <LoaderCircle className="h-5 w-5 animate-spin" aria-hidden="true" />
+            <span>{t('journey.loading', 'Carregando sua jornada...')}</span>
+          </div>
+        ) : loadError ? (
+          <div className="rounded-2xl border border-red-300 bg-red-50 p-6 text-center dark:border-red-900 dark:bg-red-950/30" role="alert">
+            <p className="font-semibold text-red-800 dark:text-red-200">
+              {t('journey.load_error', 'Não foi possível carregar a jornada.')}
+            </p>
+            <button
+              type="button"
+              onClick={() => setReloadKey((value) => value + 1)}
+              className="mt-4 inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-primary-600 px-5 py-2 font-bold text-white hover:bg-primary-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-500"
+            >
+              <RotateCw className="h-4 w-4" aria-hidden="true" />
+              {t('journey.retry', 'Tentar novamente')}
+            </button>
+          </div>
+        ) : modules.length === 0 ? (
+          <p className="rounded-2xl glass-panel p-8 text-center text-textMuted">
+            {t('journey.empty', 'Ainda não há módulos disponíveis nesta trilha.')}
+          </p>
+        ) : (
+          <ol className="space-y-5" aria-label={t('journey.modules_label', 'Módulos da trilha Fundamentos de APIs HTTP')}>
+            {modules.map(({ module, lessons, missions, status, completedSteps, totalSteps }, index) => {
+              const locked = status === 'LOCKED';
+              const progressPercent = totalSteps > 0 ? Math.round((completedSteps / totalSteps) * 100) : 0;
+              const destination = `/tracks/fundamentos-apis-http#${module.slug}`;
 
-                  {isAvailable && (
-                    <div className="mt-6">
-                      <Link to="/tracks/fundamentos-apis-http" className="inline-block w-full text-center px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white font-semibold rounded-lg transition-colors shadow-sm">
-                        {t('tracks.start')}
-                      </Link>
+              return (
+                <li key={module.id} className="rounded-2xl border border-borderSubtle bg-white/90 p-5 shadow-sm dark:bg-surface/80 sm:p-7">
+                  <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+                    <div className="flex min-w-0 items-start gap-4">
+                      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-primary-200 bg-primary-50 text-primary-700 dark:border-primary-800 dark:bg-primary-950/50 dark:text-primary-300" aria-hidden="true">
+                        {status === 'COMPLETED' ? <Check className="h-5 w-5" /> : locked ? <LockKeyhole className="h-4 w-4" /> : status === 'IN_PROGRESS' ? <LoaderCircle className="h-4 w-4" /> : <Circle className="h-4 w-4" />}
+                      </span>
+                      <div className="min-w-0">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="text-xs font-bold uppercase tracking-wider text-textMuted">
+                            {t('journey.module_number', { number: index + 1, defaultValue: `Módulo ${index + 1}` })}
+                          </span>
+                          <span className="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-700 dark:bg-slate-800 dark:text-slate-200">
+                            {statusLabel(status)}
+                          </span>
+                        </div>
+                        <h2 className="mt-2 break-words text-xl font-bold text-textMain sm:text-2xl">{module.title}</h2>
+                        <p className="mt-2 text-sm leading-relaxed text-textMuted sm:text-base">{module.description}</p>
+                        <p className="mt-3 text-sm text-textMuted">
+                          {t('journey.step_count', { completed: completedSteps, total: totalSteps, defaultValue: `${completedSteps} de ${totalSteps} etapas concluídas` })}
+                          {' · '}{lessons.length} {t('journey.lessons', 'aulas')}
+                          {' · '}{missions.length} {t('journey.missions', 'missões')}
+                        </p>
+                        {user && totalSteps > 0 && (
+                          <div className="mt-3 h-2 overflow-hidden rounded-full bg-slate-200 dark:bg-slate-700" role="progressbar" aria-label={t('journey.module_progress', 'Progresso do módulo')} aria-valuemin={0} aria-valuemax={100} aria-valuenow={progressPercent}>
+                            <div className="h-full rounded-full bg-primary-600 transition-[width]" style={{ width: `${progressPercent}%` }} />
+                          </div>
+                        )}
+                      </div>
                     </div>
-                  )}
-                </div>
-              </div>
-            );
-          })}
-        </div>
+                    {!locked && (
+                      <Link
+                        to={destination}
+                        className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-xl bg-primary-600 px-5 py-2 font-bold text-white transition-colors hover:bg-primary-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-500"
+                      >
+                        {status === 'COMPLETED'
+                          ? t('journey.review_module', 'Revisar módulo')
+                          : status === 'IN_PROGRESS'
+                            ? t('journey.continue_module', 'Continuar módulo')
+                            : t('journey.open_module', 'Abrir módulo')}
+                      </Link>
+                    )}
+                  </div>
+                </li>
+              );
+            })}
+          </ol>
+        )}
       </div>
     </div>
   );

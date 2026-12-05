@@ -93,7 +93,7 @@ export default function TrackDetail() {
 
       <div className="space-y-8">
         {modules.map(({ module, lessons, missions }, idx) => (
-          <div key={module.id} className="glass-panel-elevated rounded-xl overflow-hidden shadow-xl">
+          <div key={module.id} id={module.slug} className="glass-panel-elevated rounded-xl overflow-hidden shadow-xl">
             <div className="bg-slate-50/50 dark:bg-slate-800/80 p-5 border-b border-borderSubtle">
               <div className="flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
                 <h2 className="flex min-w-0 items-center text-2xl font-black text-textMain">
