@@ -1,6 +1,6 @@
 # Roadmap do IntegraLab
 
-Atualizado em 05/12/2026. As entregas de consolidação estão em PRs dependentes, aguardando revisão e integração. Implementação em uma branch não significa publicação. Consulte o [plano de entrega](release-plan.md).
+Atualizado em 05/12/2026. Os nove PRs de consolidação foram integrados à `main` com checks aprovados. A publicação em Vercel/Render/Neon continua pendente de conexão às contas e validação do ambiente final. Consulte o [plano de entrega](release-plan.md).
 
 ## ✅ Concluído
 - **Infraestrutura Base**: Monorepo configurado, PostgreSQL via Docker, Flyway, CI com GitHub Actions.
@@ -14,7 +14,7 @@ Atualizado em 05/12/2026. As entregas de consolidação estão em PRs dependente
 - **Validação Estruturada de Missões**: Validadores de JSONPath simples e de headers HTTP, com missões práticas conectadas ao mesmo formato de requisição do Sandbox.
 - **Cobertura da Trilha HTTP Inicial**: Os sete módulos têm aula teórica e pelo menos uma missão prática relacionada, com conteúdo e opções em português e inglês.
 
-## Consolidação em revisão
+## Consolidação integrada à main
 
 1. Estabilização da segurança, validadores e configuração de execução/deploy.
 2. Cobertura dos sete módulos HTTP com aulas e missões relacionadas, incluindo migration V26.
@@ -28,7 +28,7 @@ Atualizado em 05/12/2026. As entregas de consolidação estão em PRs dependente
 
 ## Antes da publicação
 
-- Aprovar os checks e integrar os PRs na ordem do plano.
+- Conferir os workflows da `main` após a integração.
 - Configurar Neon, Render e Vercel com credenciais e URLs reais.
 - Validar migrations, CORS, TLS, deep links e o fluxo completo no ambiente publicado.
 - Definir logs/monitoramento, responsáveis e backup/recuperação do banco.
