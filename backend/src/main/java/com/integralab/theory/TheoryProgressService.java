@@ -93,10 +93,11 @@ public class TheoryProgressService {
     }
 
     private TheoryProgress getOrCreateProgress(UUID userId, UUID lessonId) {
+        // Serialize this user's writes even when the progress row does not exist yet.
+        User user = userRepository.findByIdForUpdate(userId)
+                .orElseThrow(() -> new IllegalArgumentException("User not found"));
         return theoryProgressRepository.findByUserIdAndLessonId(userId, lessonId)
                 .orElseGet(() -> {
-                    User user = userRepository.findById(userId)
-                            .orElseThrow(() -> new IllegalArgumentException("User not found"));
                     TheoryLesson lesson = theoryLessonRepository.findById(lessonId)
                             .orElseThrow(() -> new IllegalArgumentException("Lesson not found"));
                     return theoryProgressRepository.save(new TheoryProgress(user, lesson));

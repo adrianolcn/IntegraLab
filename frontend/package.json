@@ -11,6 +11,7 @@
     "build": "tsc -b && vite build",
     "lint": "eslint .",
     "test:e2e": "playwright test",
+    "test:e2e:integration": "playwright test --config playwright.integration.config.ts",
     "validate:theory": "node ./scripts/validate-theory-content.mjs",
     "preview": "vite preview"
   },

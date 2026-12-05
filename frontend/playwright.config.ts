@@ -5,6 +5,8 @@ const baseURL = 'http://127.0.0.1:4173';
 
 export default defineConfig({
   testDir: './e2e',
+  testIgnore: '**/*.integration.spec.ts',
+  outputDir: './test-results/interface',
   fullyParallel: true,
   forbidOnly: isCI,
   retries: isCI ? 1 : 0,
