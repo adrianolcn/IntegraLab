@@ -147,6 +147,11 @@ public class MissionAttemptService {
         }
 
         Progress progress = progressRepository.findByUserIdAndMissionId(user.getId(), missionId)
+                .map(existing -> {
+                    // Access checks can have cached this row before the user lock.
+                    entityManager.refresh(existing);
+                    return existing;
+                })
                 .orElseGet(() -> {
                     Progress p = new Progress();
                     p.setUser(user);

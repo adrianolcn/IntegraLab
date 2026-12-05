@@ -31,6 +31,14 @@ class MissionConcurrencyIntegrationTest extends ApiIntegrationSupport {
         assertEquals(2, count("progress", student.id()));
         assertEquals(1, count("user_badges", student.id()));
     }
+    @Test void simultaneousCorrectionsOfAnExistingFailedAttemptAwardOneReward() throws Exception {
+        var student = student();
+        assertFalse(postJson("/api/missions/" + API_MISSION + "/attempts", student.authorization(), Map.of("answer", "wrong")).path("correct").asBoolean());
+        runTogether(student, List.of(API_MISSION, API_MISSION, API_MISSION, API_MISSION));
+        assertEquals(60, getJson("/api/me", student.authorization()).path("totalXp").asInt());
+        assertEquals(1, count("xp_events", student.id()));
+        assertEquals(5, jdbc.queryForObject("select attempts_count from progress where user_id = ?", Integer.class, student.id()));
+    }
     private int count(String table, UUID userId) {
         return jdbc.queryForObject("select count(*) from " + table + " where user_id = ?", Integer.class, userId);
     }
