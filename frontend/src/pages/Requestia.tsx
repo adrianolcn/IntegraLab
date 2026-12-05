@@ -8,9 +8,9 @@ export default function Requestia() {
 
   const regions = [
     { name: t('requestia.regions.http.name', 'Vale HTTP'), desc: t('requestia.regions.http.desc', 'Fundamentos de métodos, headers e status codes.'), status: 'Disponível', color: 'from-blue-50 dark:from-blue-500/20 to-blue-100 dark:to-blue-900/20', border: 'border-blue-200 dark:border-blue-500/30', to: '/tracks/fundamentos-apis-http' },
-    { name: t('requestia.regions.rest.name', 'Cidade REST'), desc: t('requestia.regions.rest.desc', 'Recursos, sub-recursos, paginação e design de APIs.'), status: 'Disponível', color: 'from-indigo-50 dark:from-indigo-500/20 to-indigo-100 dark:to-indigo-900/20', border: 'border-indigo-200 dark:border-indigo-500/30', to: '/tracks/cidade-rest' },
-    { name: t('requestia.regions.auth.name', 'Torre da Autenticação'), desc: t('requestia.regions.auth.desc', 'Tokens, JWT, OAuth e Middlewares de segurança.'), status: 'Disponível', color: 'from-purple-50 dark:from-purple-500/20 to-purple-100 dark:to-purple-900/20', border: 'border-purple-200 dark:border-purple-500/30', to: '/tracks/torre-autenticacao' },
-    { name: t('requestia.regions.logs.name', 'Observatório dos Logs'), desc: t('requestia.regions.logs.desc', 'Tracing, correlação e monitoramento de falhas.'), status: 'Disponível', color: 'from-pink-50 dark:from-pink-500/20 to-pink-100 dark:to-pink-900/20', border: 'border-pink-200 dark:border-pink-500/30', to: '/tracks/observatorio-logs' },
+    { name: t('requestia.regions.rest.name', 'Cidade REST'), desc: t('requestia.regions.rest.desc', 'Recursos, sub-recursos, paginação e design de APIs.'), status: 'Em breve', color: 'from-indigo-50 dark:from-indigo-500/20 to-indigo-100 dark:to-indigo-900/20', border: 'border-indigo-200 dark:border-indigo-500/30' },
+    { name: t('requestia.regions.auth.name', 'Torre da Autenticação'), desc: t('requestia.regions.auth.desc', 'Tokens, JWT, OAuth e Middlewares de segurança.'), status: 'Em breve', color: 'from-purple-50 dark:from-purple-500/20 to-purple-100 dark:to-purple-900/20', border: 'border-purple-200 dark:border-purple-500/30' },
+    { name: t('requestia.regions.logs.name', 'Observatório dos Logs'), desc: t('requestia.regions.logs.desc', 'Tracing, correlação e monitoramento de falhas.'), status: 'Em breve', color: 'from-pink-50 dark:from-pink-500/20 to-pink-100 dark:to-pink-900/20', border: 'border-pink-200 dark:border-pink-500/30' },
     { name: t('requestia.regions.webhooks.name', 'Porto dos Webhooks'), desc: t('requestia.regions.webhooks.desc', 'Callbacks assíncronos e retry policies.'), status: 'Em breve', color: 'from-slate-50 to-slate-100 dark:from-slate-500/10 dark:to-slate-800/10', border: 'border-slate-200 dark:border-borderSubtle' },
     { name: t('requestia.regions.graphql.name', 'Floresta GraphQL'), desc: t('requestia.regions.graphql.desc', 'Consultas flexíveis, mutations e subscriptions.'), status: 'Em breve', color: 'from-slate-50 to-slate-100 dark:from-slate-500/10 dark:to-slate-800/10', border: 'border-slate-200 dark:border-borderSubtle' },
     { name: t('requestia.regions.websocket.name', 'Arena WebSocket'), desc: t('requestia.regions.websocket.desc', 'Comunicação bidirecional e tempo real.'), status: 'Em breve', color: 'from-slate-50 to-slate-100 dark:from-slate-500/10 dark:to-slate-800/10', border: 'border-slate-200 dark:border-borderSubtle' },
@@ -93,9 +93,9 @@ export default function Requestia() {
                 {content}
               </Link>
             ) : (
-              <div key={idx} onClick={handleSoonClick} className={`${cardClassName(false)} min-h-[224px]`}>
+              <button type="button" key={idx} onClick={handleSoonClick} aria-label={`${region.name}: ${getStatusLabel(region.status)}`} className={`${cardClassName(false)} min-h-[224px] text-left`}>
                 {content}
-              </div>
+              </button>
             );
           })}
         </div>

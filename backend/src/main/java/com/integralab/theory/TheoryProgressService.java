@@ -2,6 +2,8 @@ package com.integralab.theory;
 
 import com.integralab.users.User;
 import com.integralab.users.UserRepository;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -16,13 +18,15 @@ public class TheoryProgressService {
     private final TheoryProgressRepository theoryProgressRepository;
     private final TheoryLessonRepository theoryLessonRepository;
     private final UserRepository userRepository;
+    private final ObjectMapper objectMapper;
 
     public TheoryProgressService(TheoryProgressRepository theoryProgressRepository, 
                                  TheoryLessonRepository theoryLessonRepository, 
-                                 UserRepository userRepository) {
+                                 UserRepository userRepository, ObjectMapper objectMapper) {
         this.theoryProgressRepository = theoryProgressRepository;
         this.theoryLessonRepository = theoryLessonRepository;
         this.userRepository = userRepository;
+        this.objectMapper = objectMapper;
     }
 
     public List<TheoryProgressDto> getUserProgress(UUID userId) {
@@ -63,16 +67,36 @@ public class TheoryProgressService {
     }
 
     @Transactional
-    public TheoryProgressDto recordQuizResult(UUID userId, UUID lessonId, int score, int total) {
-        if (total <= 0) {
-            throw new IllegalArgumentException("Total must be greater than zero");
+    public TheoryProgressDto recordQuizResult(UUID userId, UUID lessonId, List<Integer> answers) {
+        if (answers == null || answers.isEmpty() || answers.size() > 100) {
+            throw new IllegalArgumentException("Submit an answer for every quiz question");
+        }
+        TheoryLesson lesson = theoryLessonRepository.findById(lessonId)
+                .orElseThrow(() -> new IllegalArgumentException("Lesson not found"));
+        JsonNode quiz;
+        try {
+            quiz = objectMapper.readTree(lesson.getMiniQuiz());
+        } catch (Exception e) {
+            throw new IllegalStateException("Lesson quiz is not configured", e);
+        }
+        if (quiz == null || !quiz.isArray() || quiz.isEmpty() || answers.size() != quiz.size()) {
+            throw new IllegalArgumentException("Submit an answer for every quiz question");
+        }
+        int total = quiz.size();
+        int score = 0;
+        for (int i = 0; i < total; i++) {
+            Integer answer = answers.get(i);
+            if (answer == null || answer < 0 || answer >= quiz.get(i).path("options").size()) {
+                throw new IllegalArgumentException("Quiz option is out of range");
+            }
+            if (answer == quiz.get(i).path("correctIndex").asInt()) score++;
         }
         
         TheoryProgress progress = getOrCreateProgress(userId, lessonId);
         progress.setQuizAttemptedAt(LocalDateTime.now());
         
         // Only update score if it's the first time or if the new score is strictly better
-        if (progress.getQuizTotal() == 0 || score > progress.getQuizScore()) {
+        if (progress.getQuizTotal() != total || score > progress.getQuizScore()) {
             progress.setQuizScore(score);
             progress.setQuizTotal(total);
             progress.setQuizPassed((double) score / total >= 0.7);

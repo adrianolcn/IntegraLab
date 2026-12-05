@@ -1,5 +1,8 @@
 {
   "theoryProgress": {
+    "saved": "Progress saved",
+    "saveError": "Unable to save your progress.",
+    "saving": "Saving progress...",
     "notStarted": "Not started",
     "started": "Started",
     "studied": "Studied",
