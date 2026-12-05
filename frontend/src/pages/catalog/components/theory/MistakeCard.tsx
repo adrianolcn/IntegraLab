@@ -35,9 +35,9 @@ export default function MistakeCard({ mistakesJson }: MistakeCardProps) {
       </h3>
       <div className="grid grid-cols-1 gap-4 md:auto-rows-fr">
         {rows.map((row, rowIndex) => (
-          <div key={rowIndex} className="grid grid-cols-1 gap-4 md:grid-cols-2 md:gap-y-0 md:grid-rows-[auto_auto_auto]">
+          <div key={rowIndex} className="grid grid-cols-1 gap-4 md:grid-cols-2 md:gap-y-0 md:grid-rows-[auto_auto_1fr_auto]">
             {row.map((m, itemIndex) => (
-              <article key={`${m.mistake}-${itemIndex}`} className="overflow-hidden rounded-xl border border-rose-200 bg-white shadow-sm dark:border-rose-900/50 dark:bg-slate-800 md:row-span-3 md:grid md:[grid-template-rows:subgrid]">
+              <article key={`${m.mistake}-${itemIndex}`} className="overflow-hidden rounded-xl border border-rose-200 bg-white shadow-sm dark:border-rose-900/50 dark:bg-slate-800 md:row-span-4 md:grid md:[grid-template-rows:subgrid]">
                 <header className="flex items-start gap-3 border-b border-rose-100 bg-rose-50 p-4 dark:border-rose-900/50 dark:bg-rose-900/20">
                   <div className="mt-0.5 shrink-0 rounded-full bg-rose-200 p-1 text-rose-700 dark:bg-rose-800/50 dark:text-rose-300">
                     <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" /></svg>
@@ -48,6 +48,7 @@ export default function MistakeCard({ mistakesJson }: MistakeCardProps) {
                   <span className="mb-1 block text-xs font-bold uppercase tracking-wider text-rose-500 dark:text-rose-400">{t('lesson.whyIsItWrong', 'Por que está errado?')}</span>
                   <p className="text-sm text-textMain">{m.reason}</p>
                 </div>
+                <div aria-hidden="true" className="hidden md:block" />
                 <div className="p-4 pt-0 md:pt-4">
                   <div className="h-full rounded-lg border border-emerald-100 bg-emerald-50 p-3 dark:border-emerald-900/30 dark:bg-emerald-900/20">
                     <span className="mb-1 flex items-center text-xs font-bold text-emerald-600 dark:text-emerald-400">
