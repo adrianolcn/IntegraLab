@@ -8,6 +8,7 @@ import com.integralab.users.User;
 import com.integralab.users.UserRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import jakarta.persistence.EntityManager;
 
 import java.time.LocalDateTime;
 import java.util.Collections;
@@ -26,6 +27,7 @@ public class MissionAttemptService {
     private final BadgeService badgeService;
     private final com.integralab.tracks.MissionOptionRepository optionRepository;
     private final MissionAnswerValidator missionAnswerValidator;
+    private final EntityManager entityManager;
 
     public MissionAttemptService(AttemptRepository attemptRepository,
                                  ProgressRepository progressRepository,
@@ -34,7 +36,7 @@ public class MissionAttemptService {
                                  XpEventRepository xpEventRepository,
                                  BadgeService badgeService,
                                  com.integralab.tracks.MissionOptionRepository optionRepository,
-                                 MissionAnswerValidator missionAnswerValidator) {
+                                 MissionAnswerValidator missionAnswerValidator, EntityManager entityManager) {
         this.attemptRepository = attemptRepository;
         this.progressRepository = progressRepository;
         this.missionRepository = missionRepository;
@@ -43,10 +45,15 @@ public class MissionAttemptService {
         this.badgeService = badgeService;
         this.optionRepository = optionRepository;
         this.missionAnswerValidator = missionAnswerValidator;
+        this.entityManager = entityManager;
     }
 
     @Transactional
-    public AttemptResultResponse submitAttempt(User user, UUID missionId, AttemptRequest request, String language) {
+    public AttemptResultResponse submitAttempt(User authenticatedUser, UUID missionId, AttemptRequest request, String language) {
+        User user = userRepository.findByIdForUpdate(authenticatedUser.getId())
+                .orElseThrow(() -> new IllegalArgumentException("User not found"));
+        // The controller may have loaded this user before waiting for the lock.
+        entityManager.refresh(user);
         Mission mission = missionRepository.findById(missionId)
                 .orElseThrow(() -> new IllegalArgumentException("Mission not found"));
         
@@ -140,6 +147,11 @@ public class MissionAttemptService {
         }
 
         Progress progress = progressRepository.findByUserIdAndMissionId(user.getId(), missionId)
+                .map(existing -> {
+                    // Access checks can have cached this row before the user lock.
+                    entityManager.refresh(existing);
+                    return existing;
+                })
                 .orElseGet(() -> {
                     Progress p = new Progress();
                     p.setUser(user);

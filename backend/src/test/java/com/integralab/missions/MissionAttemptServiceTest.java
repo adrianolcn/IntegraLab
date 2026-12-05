@@ -43,6 +43,7 @@ class MissionAttemptServiceTest {
     @Mock private XpEventRepository xpEventRepository;
     @Mock private BadgeService badgeService;
     @Mock private MissionOptionRepository optionRepository;
+    @Mock private jakarta.persistence.EntityManager entityManager;
 
     private MissionAttemptService service;
     private User user;
@@ -58,7 +59,7 @@ class MissionAttemptServiceTest {
                 xpEventRepository,
                 badgeService,
                 optionRepository,
-                new MissionAnswerValidator(new ObjectMapper()));
+                new MissionAnswerValidator(new ObjectMapper()), entityManager);
 
         user = new User("Student", "student@example.com", "encoded");
         ReflectionTestUtils.setField(user, "id", USER_ID);
@@ -74,6 +75,7 @@ class MissionAttemptServiceTest {
         mission.setErrorFeedback("Check the request body");
 
         when(missionRepository.findById(MISSION_ID)).thenReturn(Optional.of(mission));
+        when(userRepository.findByIdForUpdate(USER_ID)).thenReturn(Optional.of(user));
     }
 
     @Test
