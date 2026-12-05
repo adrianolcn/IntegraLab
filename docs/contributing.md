@@ -48,6 +48,8 @@ npm ci
 npm run validate:theory
 npm run lint
 npm run build
+npx playwright install chromium
+npm run test:e2e
 ```
 
 Os workflows `Backend CI` e `Frontend CI` executam essas validações no GitHub Actions. Os testes de integração do backend precisam de PostgreSQL; suba o serviço pelo Docker Compose antes de executá-los localmente.
@@ -58,3 +60,7 @@ Os workflows `Backend CI` e `Frontend CI` executam essas validações no GitHub 
 - Mantenha commits pequenos e com mensagens descritivas.
 - Não inclua `.env`, credenciais, `node_modules`, `target` ou `dist`.
 - Descreva o que mudou e confira os dois workflows de CI antes de integrar.
+
+Para entregas dependentes, uma branch pode partir da etapa anterior. Informe no PR sua base, escopo, exclusões, critérios de aceite e ordem de integração. A sequência atual está em [release-plan.md](release-plan.md).
+
+Mudanças na jornada devem executar a suíte com API e PostgreSQL reais, conforme o [README do frontend](../frontend/README.md). O workflow `Learning Integration CI` verifica esse fluxo sem mocks. Use banco descartável.
