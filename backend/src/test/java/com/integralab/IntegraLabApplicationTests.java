@@ -2,6 +2,7 @@ package com.integralab;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
@@ -18,6 +19,9 @@ class IntegraLabApplicationTests {
 
 	@Autowired
 	private MockMvc mockMvc;
+
+	@Autowired
+	private JdbcTemplate jdbcTemplate;
 
 	@Test
 	void contextLoads() {
@@ -54,6 +58,35 @@ class IntegraLabApplicationTests {
 				.andExpect(jsonPath("$.validationStrategy").value("JSON_PATH_EQUALS"))
 				.andExpect(jsonPath("$.expectedAnswer").doesNotExist())
 				.andExpect(jsonPath("$.idealAnswer").doesNotExist());
+	}
+
+	@Test
+	void introductoryModulesHaveLinkedBilingualPracticeMissions() {
+		Integer coveredModules = jdbcTemplate.queryForObject("""
+				SELECT COUNT(DISTINCT m.module_id)
+				FROM missions m
+				JOIN learning_modules lm ON lm.id = m.module_id
+				WHERE lm.slug IN ('o-que-e-uma-api', 'request-e-response')
+				""", Integer.class);
+		org.junit.jupiter.api.Assertions.assertEquals(2, coveredModules);
+
+		Integer linkedLessons = jdbcTemplate.queryForObject("""
+				SELECT COUNT(*)
+				FROM theory_lessons tl
+				JOIN missions m ON m.id = tl.related_mission_id
+				WHERE m.slug IN ('identifique-papel-api', 'reconheca-inicio-ciclo-http')
+				""", Integer.class);
+		org.junit.jupiter.api.Assertions.assertEquals(2, linkedLessons);
+
+		Integer translatedOptions = jdbcTemplate.queryForObject("""
+				SELECT COUNT(*) FROM mission_options
+				WHERE mission_id IN (
+					SELECT id FROM missions
+					WHERE slug IN ('identifique-papel-api', 'reconheca-inicio-ciclo-http')
+				)
+				AND label_en IS NOT NULL
+				""", Integer.class);
+		org.junit.jupiter.api.Assertions.assertEquals(8, translatedOptions);
 	}
 
 }

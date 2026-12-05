@@ -93,6 +93,9 @@ public class MissionScenario {
     public void setExplanationEn(String explanationEn) { this.explanationEn = explanationEn; }
 
     public List<SimulationNode> getNodes() { 
+        if (nodes != null) {
+            nodes.forEach(node -> node.setLocale(currentLocale));
+        }
         return nodes; 
     }
     public void setNodes(List<SimulationNode> nodes) { this.nodes = nodes; }
