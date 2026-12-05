@@ -7,7 +7,7 @@
     "node": "^20.19.0 || ^22.13.0 || >=24"
   },
   "scripts": {
-    "dev": "vite --configLoader native",
+    "dev": "vite --configLoader runner",
     "build": "tsc -b && vite build",
     "lint": "eslint .",
     "validate:theory": "node ./scripts/validate-theory-content.mjs",
