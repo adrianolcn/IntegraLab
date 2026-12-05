@@ -5,119 +5,72 @@ import com.integralab.users.UserRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.InjectMocks;
-import org.mockito.Mock;
+import org.mockito.*;
 import org.mockito.junit.jupiter.MockitoExtension;
-
-import java.time.LocalDateTime;
-import java.util.Optional;
-import java.util.UUID;
-
+import org.springframework.test.util.ReflectionTestUtils;
+import tools.jackson.databind.ObjectMapper;
+import java.util.*;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
-public class TheoryProgressServiceTest {
+class TheoryProgressServiceTest {
+    @Mock TheoryProgressRepository progressRepository;
+    @Mock TheoryLessonRepository lessonRepository;
+    @Mock UserRepository userRepository;
+    TheoryProgressService service;
+    User user;
+    TheoryLesson lesson;
+    TheoryProgress progress;
 
-    @Mock
-    private TheoryProgressRepository theoryProgressRepository;
-
-    @Mock
-    private TheoryLessonRepository theoryLessonRepository;
-
-    @Mock
-    private UserRepository userRepository;
-
-    @InjectMocks
-    private TheoryProgressService theoryProgressService;
-
-    private User user;
-    private TheoryLesson lesson;
-    private TheoryProgress progress;
-
-    @BeforeEach
-    void setUp() {
+    @BeforeEach void setup() {
+        service = new TheoryProgressService(progressRepository, lessonRepository, userRepository, new ObjectMapper());
         user = new User();
-        org.springframework.test.util.ReflectionTestUtils.setField(user, "id", UUID.randomUUID());
-
+        ReflectionTestUtils.setField(user, "id", UUID.randomUUID());
         lesson = new TheoryLesson();
-        org.springframework.test.util.ReflectionTestUtils.setField(lesson, "id", UUID.randomUUID());
-        
+        ReflectionTestUtils.setField(lesson, "id", UUID.randomUUID());
+        ReflectionTestUtils.setField(lesson, "miniQuiz", "[{\"options\":[\"A\",\"B\"],\"correctIndex\":1},{\"options\":[\"A\",\"B\"],\"correctIndex\":0}]");
         progress = new TheoryProgress(user, lesson);
     }
-
-    @Test
-    void markAsOpened_ShouldCreateProgress() {
-        when(theoryProgressRepository.findByUserIdAndLessonId(user.getId(), lesson.getId())).thenReturn(Optional.empty());
+    private void existing() {
         when(userRepository.findByIdForUpdate(user.getId())).thenReturn(Optional.of(user));
-        when(theoryLessonRepository.findById(lesson.getId())).thenReturn(Optional.of(lesson));
-        when(theoryProgressRepository.save(any(TheoryProgress.class))).thenAnswer(i -> {
-            TheoryProgress p = i.getArgument(0);
-            return p;
-        });
-
-        TheoryProgressDto dto = theoryProgressService.markAsOpened(user.getId(), lesson.getId());
-        
-        assertNotNull(dto.getOpenedAt());
-        verify(theoryProgressRepository, times(2)).save(any(TheoryProgress.class)); // Once in getOrCreate, once in markAsOpened
+        when(progressRepository.findByUserIdAndLessonId(user.getId(), lesson.getId())).thenReturn(Optional.of(progress));
+        when(progressRepository.save(any())).thenAnswer(i -> i.getArgument(0));
     }
-
-    @Test
-    void markAsCompleted_ShouldSetCompletedAt() {
-        when(userRepository.findByIdForUpdate(user.getId())).thenReturn(Optional.of(user));
-        when(theoryProgressRepository.findByUserIdAndLessonId(user.getId(), lesson.getId())).thenReturn(Optional.of(progress));
-        when(theoryProgressRepository.save(any(TheoryProgress.class))).thenReturn(progress);
-
-        TheoryProgressDto dto = theoryProgressService.markAsCompleted(user.getId(), lesson.getId());
-        
-        assertNotNull(dto.getCompletedAt());
-        assertNotNull(dto.getOpenedAt()); // Implicit open if it was null
+    @Test void gradesAnswersUsingStoredQuizAndKeepsBestResult() {
+        existing();
+        when(lessonRepository.findById(lesson.getId())).thenReturn(Optional.of(lesson));
+        var correct = service.recordQuizResult(user.getId(), lesson.getId(), List.of(1, 0));
+        assertEquals(2, correct.getQuizScore());
+        assertTrue(correct.getQuizPassed());
+        var retry = service.recordQuizResult(user.getId(), lesson.getId(), List.of(0, 1));
+        assertEquals(2, retry.getQuizScore());
     }
-
-    @Test
-    void recordQuizResult_ShouldCalculatePassRate() {
-        when(userRepository.findByIdForUpdate(user.getId())).thenReturn(Optional.of(user));
-        when(theoryProgressRepository.findByUserIdAndLessonId(user.getId(), lesson.getId())).thenReturn(Optional.of(progress));
-        when(theoryProgressRepository.save(any(TheoryProgress.class))).thenReturn(progress);
-
-        TheoryProgressDto dto = theoryProgressService.recordQuizResult(user.getId(), lesson.getId(), 7, 10);
-        
-        assertEquals(7, dto.getQuizScore());
-        assertTrue(dto.getQuizPassed());
+    @Test void wrongAnswersDoNotPass() {
+        existing();
+        when(lessonRepository.findById(lesson.getId())).thenReturn(Optional.of(lesson));
+        assertFalse(service.recordQuizResult(user.getId(), lesson.getId(), List.of(0, 1)).getQuizPassed());
     }
-
-    @Test
-    void recordQuizResult_ShouldNotOverwriteWithLowerScore() {
-        when(userRepository.findByIdForUpdate(user.getId())).thenReturn(Optional.of(user));
-        progress.setQuizScore(8);
-        progress.setQuizTotal(10);
-        progress.setQuizPassed(true);
-
-        when(theoryProgressRepository.findByUserIdAndLessonId(user.getId(), lesson.getId())).thenReturn(Optional.of(progress));
-        when(theoryProgressRepository.save(any(TheoryProgress.class))).thenReturn(progress);
-
-        TheoryProgressDto dto = theoryProgressService.recordQuizResult(user.getId(), lesson.getId(), 5, 10);
-        
-        assertEquals(8, dto.getQuizScore()); // Kept the old higher score
-        assertTrue(dto.getQuizPassed());
+    @Test void rejectsIncompleteAndOutOfRangeAnswers() {
+        when(lessonRepository.findById(lesson.getId())).thenReturn(Optional.of(lesson));
+        for (var answers : List.of(List.of(1), List.of(3, 0), List.of(-1, 0))) {
+            assertThrows(IllegalArgumentException.class, () -> service.recordQuizResult(user.getId(), lesson.getId(), answers));
+        }
+        verifyNoInteractions(userRepository, progressRepository);
     }
-
-    @Test
-    void recordQuizResult_WithZeroTotal_ShouldThrowException() {
-        assertThrows(IllegalArgumentException.class, () -> {
-            theoryProgressService.recordQuizResult(user.getId(), lesson.getId(), 5, 0);
-        });
+    @Test void rejectsMissingAnswers() {
+        assertThrows(IllegalArgumentException.class, () -> service.recordQuizResult(user.getId(), lesson.getId(), null));
+        assertThrows(IllegalArgumentException.class, () -> service.recordQuizResult(user.getId(), lesson.getId(), List.of()));
     }
-
-    @Test
-    void markSandboxUsed_ShouldSetSandboxUsedAt() {
-        when(userRepository.findByIdForUpdate(user.getId())).thenReturn(Optional.of(user));
-        when(theoryProgressRepository.findByUserIdAndLessonId(user.getId(), lesson.getId())).thenReturn(Optional.of(progress));
-        when(theoryProgressRepository.save(any(TheoryProgress.class))).thenReturn(progress);
-
-        TheoryProgressDto dto = theoryProgressService.markSandboxUsed(user.getId(), lesson.getId());
-        
-        assertNotNull(dto.getSandboxUsedAt());
+    @Test void opensAndCompletesLesson() {
+        existing();
+        assertNotNull(service.markAsOpened(user.getId(), lesson.getId()).getOpenedAt());
+        assertNotNull(service.markAsCompleted(user.getId(), lesson.getId()).getCompletedAt());
+    }
+    @Test void sandboxTimestampIsIdempotent() {
+        existing();
+        var first = service.markSandboxUsed(user.getId(), lesson.getId()).getSandboxUsedAt();
+        assertEquals(first, service.markSandboxUsed(user.getId(), lesson.getId()).getSandboxUsedAt());
     }
 }

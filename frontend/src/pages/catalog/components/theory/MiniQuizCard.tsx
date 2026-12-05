@@ -23,6 +23,7 @@ export default function MiniQuizCard({ quizJson, lessonId, setProgress }: MiniQu
   const { user } = useAuth();
   const [selectedAnswers, setSelectedAnswers] = useState<Record<number, number>>({});
   const [showFeedback, setShowFeedback] = useState<Record<number, boolean>>({});
+  const [saveState, setSaveState] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle');
 
   let questions: QuizQuestion[] = [];
   try {
@@ -48,15 +49,13 @@ export default function MiniQuizCard({ quizJson, lessonId, setProgress }: MiniQu
       if (Object.keys(newFeedback).length === questions.length) {
         if (!user || !lessonId) return;
         
-        let score = 0;
-        questions.forEach((q, idx) => {
-          if (selectedAnswers[idx] === q.correctIndex) score++;
-        });
-
+        setSaveState('saving');
         try {
-          const newP = await api.recordQuizResult(lessonId, score, questions.length);
+          const newP = await api.recordQuizResult(lessonId, questions.map((_, idx) => selectedAnswers[idx]));
           if (setProgress) setProgress(newP);
+          setSaveState('saved');
         } catch(e) {
+          setSaveState('error');
           console.error("Failed to save quiz", e);
         }
       }
@@ -159,11 +158,16 @@ export default function MiniQuizCard({ quizJson, lessonId, setProgress }: MiniQu
           <p className="text-textMuted mb-4">
             Você acertou {Object.keys(selectedAnswers).filter(k => selectedAnswers[Number(k)] === questions[Number(k)].correctIndex).length} de {questions.length} perguntas.
           </p>
-          {user ? (
+          {user && saveState === 'saved' ? (
              <span className="inline-flex items-center text-sm font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-100 dark:bg-emerald-900/30 px-3 py-1.5 rounded-full">
                <svg className="w-4 h-4 mr-1.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" /></svg>
-               Progresso salvo
+               {t('theoryProgress.saved', 'Progresso salvo')}
              </span>
+          ) : user ? (
+            <div role={saveState === 'error' ? 'alert' : 'status'}>
+              <p>{saveState === 'error' ? t('theoryProgress.saveError', 'Não foi possível salvar seu progresso.') : t('theoryProgress.saving', 'Salvando progresso...')}</p>
+              {saveState === 'error' && <button type="button" onClick={() => void handleCheck(questions.length - 1)} className="mt-3 rounded-lg bg-primary-600 px-4 py-2 font-bold text-white">{t('journey.retry', 'Tentar novamente')}</button>}
+            </div>
           ) : (
              <span className="inline-flex items-center text-sm text-slate-500 bg-slate-200 dark:bg-slate-700 px-3 py-1.5 rounded-full">
                {t('theoryProgress.signInToSave', 'Entre na sua conta para salvar seu progresso.')}

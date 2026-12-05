@@ -318,3 +318,37 @@ for (const failure of ['invalid-json', 'network', 'progress'] as const) {
     expect(calls.simulations).toBe(failure === 'invalid-json' ? 0 : 1);
   });
 }
+
+test('Requestia only links to the implemented HTTP track', async ({ page }) => {
+  await mockApi(page);
+  await page.goto('/requestia');
+  await expect(page.getByRole('link', { name: /Vale HTTP/ })).toHaveAttribute('href', '/tracks/fundamentos-apis-http');
+  for (const name of ['Cidade REST', 'Torre da Autenticação', 'Observatório dos Logs']) {
+    await expect(page.getByRole('link', { name: new RegExp(name) })).toHaveCount(0);
+    await expect(page.getByRole('button', { name: `${name}: Em breve` })).toBeVisible();
+  }
+});
+
+test('quiz sends selected answers and only confirms saving after API success', async ({ page }) => {
+  await mockApi(page);
+  await page.route('**/api/lessons/lesson-api', route => route.fulfill({ json: {
+    ...lesson,
+    miniQuiz: JSON.stringify([{ question: 'Escolha B', options: ['A', 'B'], correctIndex: 1, explanation: 'B está correta.' }]),
+  } }));
+  let saves = 0;
+  await page.route('**/api/theory-progress/lessons/lesson-api/quiz', async route => {
+    expect(route.request().postDataJSON()).toEqual({ answers: [1] });
+    saves++;
+    await route.fulfill({ status: saves === 1 ? 503 : 200, json: {
+      lessonId: lesson.id, quizScore: 1, quizTotal: 1, quizPassed: true,
+    } });
+  });
+  await signIn(page);
+  await page.getByRole('link', { name: 'Estudar Teoria' }).click();
+  await page.getByRole('button', { name: 'B', exact: true }).click();
+  await page.getByRole('button', { name: 'Verificar resposta' }).click();
+  await expect(page.getByRole('alert')).toContainText('Não foi possível salvar seu progresso.');
+  await expect(page.getByText('Progresso salvo', { exact: true })).toHaveCount(0);
+  await page.getByRole('button', { name: 'Tentar novamente' }).click();
+  await expect(page.getByText('Progresso salvo', { exact: true })).toBeVisible();
+});

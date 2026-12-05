@@ -1,6 +1,7 @@
 package com.integralab.theory;
 
 import com.integralab.users.UserRepository;
+import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -55,9 +56,9 @@ public class TheoryProgressController {
     @PostMapping("/lessons/{lessonId}/quiz")
     public ResponseEntity<TheoryProgressDto> recordQuizResult(@AuthenticationPrincipal UserDetails userDetails,
                                                               @PathVariable UUID lessonId,
-                                                              @RequestBody QuizRequest request) {
+                                                              @Valid @RequestBody QuizRequest request) {
         UUID userId = getUserId(userDetails);
-        return ResponseEntity.ok(theoryProgressService.recordQuizResult(userId, lessonId, request.getScore(), request.getTotal()));
+        return ResponseEntity.ok(theoryProgressService.recordQuizResult(userId, lessonId, request.getAnswers()));
     }
 
     @PostMapping("/lessons/{lessonId}/sandbox-used")

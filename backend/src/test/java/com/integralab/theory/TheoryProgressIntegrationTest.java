@@ -62,7 +62,7 @@ class TheoryProgressIntegrationTest {
                     ready.countDown();
                     if (!start.await(5, TimeUnit.SECONDS)) throw new IllegalStateException("Start timed out");
                     mockMvc.perform(post(path + "/" + action).header("Authorization", authorization)
-                                    .contentType(MediaType.APPLICATION_JSON).content("{\"score\":3,\"total\":3}"))
+                                    .contentType(MediaType.APPLICATION_JSON).content(quizAnswers(lessonId)))
                             .andExpect(status().isOk());
                     return null;
                 }));
@@ -106,7 +106,7 @@ class TheoryProgressIntegrationTest {
                 .andExpect(jsonPath("$.completedAt").isNotEmpty());
 
         mockMvc.perform(post(lessonPath + "/quiz").header("Authorization", authorization)
-                        .contentType(MediaType.APPLICATION_JSON).content("{\"score\":3,\"total\":3}"))
+                        .contentType(MediaType.APPLICATION_JSON).content(quizAnswers(lessonId)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.quizPassed").value(true));
 
@@ -126,7 +126,7 @@ class TheoryProgressIntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.lessonId").value(lessonId))
                 .andExpect(jsonPath("$.completedAt").isNotEmpty())
-                .andExpect(jsonPath("$.quizScore").value(3))
+                .andExpect(jsonPath("$.quizScore").value(objectMapper.readTree(quizAnswers(lessonId)).get("answers").size()))
                 .andExpect(jsonPath("$.sandboxUsedAt").value(firstSandboxUsedAt));
 
         mockMvc.perform(get("/api/theory-progress/me").header("Authorization", authorization))
@@ -136,6 +136,27 @@ class TheoryProgressIntegrationTest {
         mockMvc.perform(get("/api/theory-progress/me").header("Authorization", "Bearer " + registerStudent()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.length()").value(0));
+    }
+
+    @Test
+    void invalidQuizPayloadsReturnBadRequestWithoutPersistingProgress() throws Exception {
+        String authorization = "Bearer " + registerStudent();
+        String lessonId = lessonRepository.findAll().get(0).getId().toString();
+        for (String payload : List.of("{}", "{\"score\":999,\"total\":1}", "{\"answers\":[]}",
+                "{\"answers\":[null]}", "{\"answers\":[-1]}", "{\"answers\":[999]}", "{")) {
+            mockMvc.perform(post("/api/theory-progress/lessons/" + lessonId + "/quiz")
+                            .header("Authorization", authorization).contentType(MediaType.APPLICATION_JSON).content(payload))
+                    .andExpect(status().isBadRequest()).andExpect(jsonPath("$.code").isNotEmpty());
+        }
+        mockMvc.perform(get("/api/theory-progress/me").header("Authorization", authorization))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.length()").value(0));
+    }
+
+    private String quizAnswers(String lessonId) {
+        var quiz = objectMapper.readTree(lessonRepository.findById(UUID.fromString(lessonId)).orElseThrow().getMiniQuiz());
+        List<Integer> answers = new ArrayList<>();
+        quiz.forEach(q -> answers.add(q.get("correctIndex").asInt()));
+        return objectMapper.writeValueAsString(java.util.Map.of("answers", answers));
     }
 
     private String registerStudent() throws Exception {

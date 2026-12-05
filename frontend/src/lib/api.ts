@@ -421,11 +421,11 @@ export const api = {
     return response.json();
   },
 
-  async recordQuizResult(lessonId: string, score: number, total: number): Promise<TheoryProgress> {
+  async recordQuizResult(lessonId: string, answers: number[]): Promise<TheoryProgress> {
     const response = await fetch(`${API_BASE_URL}/api/theory-progress/lessons/${lessonId}/quiz`, {
       method: 'POST',
       headers: getHeaders(),
-      body: JSON.stringify({ score, total }),
+      body: JSON.stringify({ answers }),
     });
     if (!response.ok) throw new Error('Failed to record quiz result');
     return response.json();
