@@ -10,6 +10,7 @@ const resources = {
 
 const savedLocale = localStorage.getItem('integralab_locale');
 const defaultLocale = savedLocale ? savedLocale : 'pt';
+document.documentElement.lang = defaultLocale.startsWith('pt') ? 'pt-BR' : 'en';
 
 i18n
   .use(initReactI18next)
@@ -24,6 +25,7 @@ i18n
 
 i18n.on('languageChanged', (lng) => {
   localStorage.setItem('integralab_locale', lng);
+  document.documentElement.lang = lng.startsWith('pt') ? 'pt-BR' : 'en';
 });
 
 export default i18n;

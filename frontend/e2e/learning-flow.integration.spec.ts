@@ -62,7 +62,9 @@ test('student progress survives a real registration, lesson, quiz, sandbox, miss
   await expect(page.getByRole('heading', { name: 'Sucesso!' })).toBeVisible();
   await expect(page.getByText('+60 XP Ganho!')).toBeVisible();
 
+  const loggedOut = page.waitForResponse(response => response.url().endsWith('/api/auth/logout'));
   await page.getByRole('button', { name: 'Sair', exact: true }).click();
+  expect((await loggedOut).ok()).toBeTruthy();
   await page.goto('/login');
   await page.getByLabel('Email').fill(email);
   await page.getByLabel('Senha').fill(password);
