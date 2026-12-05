@@ -65,6 +65,26 @@ jobs:
       - name: Exercise the real learner journey
         working-directory: frontend
         run: npm run test:e2e:integration
+      - name: Verify backup and restore in a disposable database
+        env:
+          PGUSER: integralab
+          PGPASSWORD: integralab
+          PGDATABASE: integralab_test
+          POSTGRES_CONTAINER: ${{ job.services.postgres.id }}
+        run: |
+          python3 scripts/database_backup.py backup "$RUNNER_TEMP/integralab.dump" --container "$POSTGRES_CONTAINER"
+          python3 scripts/database_backup.py restore-check "$RUNNER_TEMP/integralab.dump" --container "$POSTGRES_CONTAINER"
+      - name: Run bounded local load smoke test
+        env:
+          LOAD_BASE_URL: http://127.0.0.1:8080
+        run: node scripts/load_smoke.mjs > /tmp/integralab-load-report.json
+      - name: Upload load report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: learning-load-report
+          path: /tmp/integralab-load-report.json
+          if-no-files-found: ignore
       - name: Upload diagnostics on failure
         if: failure()
         uses: actions/upload-artifact@v4
