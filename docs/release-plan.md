@@ -1,5 +1,7 @@
 # Plano de consolidação e publicação
 
+> A sequência original #1–#9 foi concluída. Os PRs #11–#16 registram a revisão posterior de hardening, com escopos, checks e merges consultáveis individualmente. Os critérios atualizados de configuração, operação e aceite estão em [production-readiness.md](production-readiness.md).
+
 Data: 05/12/2026.
 
 ## Estado da entrega
