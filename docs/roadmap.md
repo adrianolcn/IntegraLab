@@ -1,5 +1,7 @@
 # Roadmap do IntegraLab
 
+Atualizado em 05/12/2026. As entregas de consolidação estão em PRs dependentes, aguardando revisão e integração. Implementação em uma branch não significa publicação. Consulte o [plano de entrega](release-plan.md).
+
 ## ✅ Concluído
 - **Infraestrutura Base**: Monorepo configurado, PostgreSQL via Docker, Flyway, CI com GitHub Actions.
 - **Camada de Acesso**: Cadastro, Login e JWT.
@@ -12,8 +14,32 @@
 - **Validação Estruturada de Missões**: Validadores de JSONPath simples e de headers HTTP, com missões práticas conectadas ao mesmo formato de requisição do Sandbox.
 - **Cobertura da Trilha HTTP Inicial**: Os sete módulos têm aula teórica e pelo menos uma missão prática relacionada, com conteúdo e opções em português e inglês.
 
-## 🔄 Em Andamento
-- **Expansão do Catálogo**: Popular o banco de dados com a trilha "Autenticação Avançada" focando em OAuth2, refresh tokens e cookies HTTP-only.
+## Consolidação em revisão
+
+1. Estabilização da segurança, validadores e configuração de execução/deploy.
+2. Cobertura dos sete módulos HTTP com aulas e missões relacionadas, incluindo migration V26.
+3. Jornada e recomendações ligadas ao catálogo e progresso do aluno.
+4. Testes Playwright da interface com API controlada.
+5. Navegação mobile e acessibilidade de formulários e feedback.
+6. Persistência com JWT por e-mail e registro de prática após executar o sandbox.
+7. Jornada com API/PostgreSQL reais; correções de concorrência e serialização dos cenários.
+8. Atualização pontual de dependência vulnerável das ferramentas do frontend.
+9. Documentação da entrega, critérios de aceite e pendências de publicação.
+
+## Antes da publicação
+
+- Aprovar os checks e integrar os PRs na ordem do plano.
+- Configurar Neon, Render e Vercel com credenciais e URLs reais.
+- Validar migrations, CORS, TLS, deep links e o fluxo completo no ambiente publicado.
+- Definir logs/monitoramento, responsáveis e backup/recuperação do banco.
+
+Os arquivos de configuração de deploy estão versionados. Testes locais e CI não comprovam que produção está disponível.
+
+## Próxima expansão de conteúdo
+
+**Autenticação Avançada** está planejada: OAuth2, refresh tokens e cookies HTTP-only. Ainda não existe uma trilha correspondente nas migrations desta entrega.
+
+Critério de entrada: trilha HTTP consolidada e demonstração publicada validada. A nova trilha deve ter escopo próprio, aulas PT/EN, ConceptNotes, quizzes, missões e critérios de aceite antes da implementação.
 
 ## 🚀 Próximos Passos (Futuro)
 - Integrações avançadas focadas em Webhooks e eventos do servidor.
