@@ -52,7 +52,9 @@ Ambiente isolado: Java 17, PostgreSQL 15 temporário na porta 55432 e API na por
 | XP | Reenvio correto de missão concluída retorna zero XP adicional |
 | Dependências frontend | Instalação limpa e npm audit sem vulnerabilidades após atualização pontual |
 
-O Node 24 foi usado na preparação inicial. O carregador nativo do Vite falhou no Node 22.13 do CI; o script `dev` passou a usar `--configLoader runner`. A verificação final usa Node 22.13 para reproduzir o CI.
+O Node 24 foi usado na preparação inicial. O carregador nativo do Vite falhou no Node 22.13 do CI; o script `dev` passou a usar `--configLoader runner`. Teoria, lint, build e ambas as suítes de navegador passaram também no Node 22.13.
+
+Os checks dos PRs de código #1 a #8 passaram no GitHub após essa correção, incluindo `Learning Integration CI` nas entregas que o adicionam. O loader `runner` é suportado no Vite 8 usado aqui; uma futura atualização para Vite 9 exigirá rever essa escolha, pois o próprio Vite avisa sua descontinuação.
 
 Conferir os checks de cada PR após a última atualização. Resultados locais não substituem checks remotos nem revisão visual/manual com teclado e leitor de tela.
 
