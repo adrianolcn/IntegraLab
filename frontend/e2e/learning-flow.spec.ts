@@ -381,6 +381,7 @@ test('password recovery shows an actionable error when email is unavailable', as
   await page.route('**/api/auth/forgot-password', route => route.fulfill({ status: 503, json: { code: 'REQUEST_UNAVAILABLE' } }));
   await page.goto('/login');
   await page.getByRole('link', { name: 'Esqueci minha senha' }).click();
+  await expect(page.getByRole('heading', { name: 'Esqueci minha senha' })).toBeVisible();
   await page.getByLabel('Email').fill('ana@example.test');
   await page.getByRole('button', { name: 'Enviar', exact: true }).click();
   await expect(page.getByRole('alert')).toContainText('Não foi possível enviar o e-mail agora.');

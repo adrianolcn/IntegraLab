@@ -53,7 +53,7 @@ export default function AccountAction({ mode }: { mode: 'forgot' | 'reset' | 've
         {(mode === 'change' || mode === 'reset') && <label className="block" htmlFor="account-new">{t('account.newPassword')}<input id="account-new" type="password" required minLength={12} maxLength={72} autoComplete="new-password" value={password} onChange={e => setPassword(e.target.value)} className={field} /><span className="mt-2 block text-sm">{t('account.passwordHint')}</span></label>}
         <button disabled={pending} type="submit" className="min-h-11 rounded-lg bg-primary-600 px-5 py-3 font-bold text-white disabled:opacity-50">{t(pending ? 'account.sending' : mode === 'verify' ? 'account.verify' : 'account.submit')}</button>
       </form>}
-      <Link to="/login" className="mt-6 block text-primary-600 underline">{t('auth.login')}</Link>
+      <Link to="/login" className="mt-6 block text-primary-600 underline">{t('nav.login')}</Link>
     </section>
   </div>;
 }
