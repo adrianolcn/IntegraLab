@@ -50,7 +50,7 @@ public class TheoryProgressServiceTest {
     @Test
     void markAsOpened_ShouldCreateProgress() {
         when(theoryProgressRepository.findByUserIdAndLessonId(user.getId(), lesson.getId())).thenReturn(Optional.empty());
-        when(userRepository.findById(user.getId())).thenReturn(Optional.of(user));
+        when(userRepository.findByIdForUpdate(user.getId())).thenReturn(Optional.of(user));
         when(theoryLessonRepository.findById(lesson.getId())).thenReturn(Optional.of(lesson));
         when(theoryProgressRepository.save(any(TheoryProgress.class))).thenAnswer(i -> {
             TheoryProgress p = i.getArgument(0);
@@ -65,6 +65,7 @@ public class TheoryProgressServiceTest {
 
     @Test
     void markAsCompleted_ShouldSetCompletedAt() {
+        when(userRepository.findByIdForUpdate(user.getId())).thenReturn(Optional.of(user));
         when(theoryProgressRepository.findByUserIdAndLessonId(user.getId(), lesson.getId())).thenReturn(Optional.of(progress));
         when(theoryProgressRepository.save(any(TheoryProgress.class))).thenReturn(progress);
 
@@ -76,6 +77,7 @@ public class TheoryProgressServiceTest {
 
     @Test
     void recordQuizResult_ShouldCalculatePassRate() {
+        when(userRepository.findByIdForUpdate(user.getId())).thenReturn(Optional.of(user));
         when(theoryProgressRepository.findByUserIdAndLessonId(user.getId(), lesson.getId())).thenReturn(Optional.of(progress));
         when(theoryProgressRepository.save(any(TheoryProgress.class))).thenReturn(progress);
 
@@ -87,6 +89,7 @@ public class TheoryProgressServiceTest {
 
     @Test
     void recordQuizResult_ShouldNotOverwriteWithLowerScore() {
+        when(userRepository.findByIdForUpdate(user.getId())).thenReturn(Optional.of(user));
         progress.setQuizScore(8);
         progress.setQuizTotal(10);
         progress.setQuizPassed(true);
@@ -109,6 +112,7 @@ public class TheoryProgressServiceTest {
 
     @Test
     void markSandboxUsed_ShouldSetSandboxUsedAt() {
+        when(userRepository.findByIdForUpdate(user.getId())).thenReturn(Optional.of(user));
         when(theoryProgressRepository.findByUserIdAndLessonId(user.getId(), lesson.getId())).thenReturn(Optional.of(progress));
         when(theoryProgressRepository.save(any(TheoryProgress.class))).thenReturn(progress);
 

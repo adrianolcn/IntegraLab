@@ -1,5 +1,6 @@
 package com.integralab.missions.scenario;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import java.util.UUID;
 
@@ -57,6 +58,7 @@ public class SimulationStep {
     // Getters and Setters
     public UUID getId() { return id; }
     public void setId(UUID id) { this.id = id; }
+    @JsonIgnore
     public MissionScenario getScenario() { return scenario; }
     public void setScenario(MissionScenario scenario) { this.scenario = scenario; }
     public String getFromNodeKey() { return fromNodeKey; }
