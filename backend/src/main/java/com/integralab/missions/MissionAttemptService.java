@@ -19,6 +19,8 @@ import java.util.UUID;
 @Service
 public class MissionAttemptService {
 
+    private static final UUID HTTP_TRACK_ID = UUID.fromString("11111111-1111-1111-1111-111111111111");
+
     private final AttemptRepository attemptRepository;
     private final ProgressRepository progressRepository;
     private final MissionRepository missionRepository;
@@ -201,6 +203,11 @@ public class MissionAttemptService {
 
         progressRepository.save(progress);
         attemptRepository.save(attempt);
+
+        // Also checked on resubmissions so students who finished the track earlier can still earn it.
+        if (isCorrect && progressRepository.countPendingMissions(user.getId(), HTTP_TRACK_ID) == 0) {
+            badgeService.awardBadgeIfEligible(user, "TRACK_1_COMPLETED");
+        }
 
         response.setXpEarned(attempt.getXpEarned());
         response.setMissionCompleted(progress.isCompleted());

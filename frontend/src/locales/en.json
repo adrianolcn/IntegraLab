@@ -79,7 +79,12 @@
     "next_step_error": "We could not load your next step.",
     "retry": "Try again",
     "all_done": "You have completed every step in this track!",
-    "review_track": "Review track"
+    "review_track": "Review track",
+    "track_title": "HTTP API Fundamentals",
+    "track_desc": "Learn how an API works inside, following a request from the client to the final response.",
+    "badges_title": "Achievements",
+    "badges_empty": "Complete your first mission to earn an achievement.",
+    "badges_error": "Could not load your achievements."
   },
   "requestia": {
     "title": "Map of Requestia",
