@@ -2,9 +2,32 @@
 
 > A sequência original #1–#9 foi concluída. Os PRs #11–#16 registram a revisão posterior de hardening, com escopos, checks e merges consultáveis individualmente. Os critérios atualizados de configuração, operação e aceite estão em [production-readiness.md](production-readiness.md).
 
-Data: 05/12/2026.
+Atualizado em 22/12/2026. As seções sobre #1–#9 abaixo são o registro de 05/12/2026.
 
-## Estado da entrega
+## Versão 1.0
+
+Integrar na `main` com merge commit, uma por vez e nesta ordem:
+
+| Ordem | PR | Escopo |
+|---|---|---|
+| 1 | [#21](https://github.com/adrianolcn/IntegraLab/pull/21) | Limite de requisições também em caminhos codificados |
+| 2 | [#22](https://github.com/adrianolcn/IntegraLab/pull/22) | Sandbox: rotas e produtos inexistentes respondem 404 |
+| 3 | [#23](https://github.com/adrianolcn/IntegraLab/pull/23) | Conquista ao concluir a trilha HTTP |
+| 4 | [#24](https://github.com/adrianolcn/IntegraLab/pull/24) | Conquistas no dashboard |
+| 5 | [#25](https://github.com/adrianolcn/IntegraLab/pull/25) | Erros do cliente respondem com o status 4xx correspondente |
+| 6 | [#26](https://github.com/adrianolcn/IntegraLab/pull/26) | Paleta primária completa |
+| 7 | [#27](https://github.com/adrianolcn/IntegraLab/pull/27) | Respostas e explicações entregues depois de o aluno responder |
+| 8 | [#28](https://github.com/adrianolcn/IntegraLab/pull/28) | Resposta uniforme na recuperação de senha |
+| 9 | [#29](https://github.com/adrianolcn/IntegraLab/pull/29) | E-mails sem distinção de maiúsculas (migration V29) |
+| 10 | Revisão final do fluxo do aluno | Legibilidade, conteúdo em inglês (migration V30) e esta documentação |
+
+A #29 precisa entrar antes da revisão final: o Flyway aplica as migrations em ordem e recusa uma V29 que apareça depois da V30.
+
+#27 muda juntos o contrato do quiz na API e a tela que o usa: publique backend e frontend da mesma versão.
+
+A ordem de publicação está em [deployment-vercel-render-neon.md](deployment-vercel-render-neon.md).
+
+## Estado da entrega anterior
 
 Os PRs #1 a #9 foram integrados à `main` em 05/12/2026, na ordem abaixo, com merge commits e checks aprovados antes de cada integração. O commit que concluiu a sequência é `6114203b2ca154e69b245f6c2c456af8e535da19`; seu conteúdo é idêntico ao da branch validada `delivery/09-release-plan`.
 
@@ -76,12 +99,13 @@ O teste real cria uma conta com e-mail único em `example.test`. Executar em ban
 
 O [guia Vercel/Render/Neon](deployment-vercel-render-neon.md) descreve o provisionamento. Antes de publicar:
 
-- [x] Integrar a sequência com checks aprovados.
+- [x] Integrar as sequências #1–#9 e #11–#20 com checks aprovados.
+- [ ] Integrar as PRs da versão 1.0 com checks aprovados.
 - [ ] Provisionar Neon e configurar conexão JDBC com SSL e credenciais separadas.
 - [ ] Configurar Render com JWT exclusivo, banco, CORS e health check.
 - [ ] Configurar Vercel com raiz `frontend` e `VITE_API_BASE_URL` apontando ao backend.
 - [ ] Confirmar URLs finais, TLS e abertura direta de rotas da SPA.
-- [ ] Conferir Flyway até V26 e executar os smoke tests no ambiente publicado.
+- [ ] Conferir Flyway até V30 e executar os smoke tests no ambiente publicado.
 - [ ] Definir backup/recuperação, retenção de logs, monitoramento e responsáveis.
 
 Aceite: health check responde, cadastro/login funcionam, sete módulos carregam, aulas/ConceptNotes abrem, quiz e sandbox registram progresso, missão concede XP uma vez e novo login mantém o resultado.
