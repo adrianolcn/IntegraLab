@@ -78,7 +78,10 @@
     "next_step_error": "Não foi possível carregar o próximo passo.",
     "retry": "Tentar novamente",
     "all_done": "Você concluiu todas as etapas desta trilha!",
-    "review_track": "Revisar trilha"
+    "review_track": "Revisar trilha",
+    "badges_title": "Conquistas",
+    "badges_empty": "Conclua sua primeira missão para ganhar uma conquista.",
+    "badges_error": "Não foi possível carregar suas conquistas."
   },
   "requestia": {
     "title": "Mapa de Requestia",

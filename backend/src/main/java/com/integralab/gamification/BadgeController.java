@@ -22,9 +22,13 @@ public class BadgeController {
     }
 
     @GetMapping("/me")
-    public ResponseEntity<List<Badge>> getMyBadges(@AuthenticationPrincipal UserDetails userDetails) {
+    public ResponseEntity<List<Badge>> getMyBadges(
+            @AuthenticationPrincipal UserDetails userDetails,
+            @RequestHeader(value = "Accept-Language", defaultValue = "pt-BR") String language) {
         User user = userRepository.findByEmail(userDetails.getUsername())
                 .orElseThrow(() -> new RuntimeException("User not found"));
-        return ResponseEntity.ok(badgeService.getUserBadges(user));
+        List<Badge> badges = badgeService.getUserBadges(user);
+        badges.forEach(badge -> badge.setLocale(language));
+        return ResponseEntity.ok(badges);
     }
 }
