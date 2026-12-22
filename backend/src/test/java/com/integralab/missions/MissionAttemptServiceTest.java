@@ -34,6 +34,7 @@ import static org.mockito.Mockito.when;
 class MissionAttemptServiceTest {
 
     private static final UUID USER_ID = UUID.fromString("aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa");
+    private static final UUID HTTP_TRACK_ID = UUID.fromString("11111111-1111-1111-1111-111111111111");
     private static final UUID MISSION_ID = UUID.fromString("bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb");
 
     @Mock private AttemptRepository attemptRepository;
@@ -115,6 +116,32 @@ class MissionAttemptServiceTest {
         assertTrue(result.isAlreadyCompletedBefore());
         assertEquals(0, result.getXpEarned());
         verify(xpEventRepository, never()).save(any());
+    }
+
+    @Test
+    void resubmissionAwardsTrackBadgeWhenNoMissionIsPending() {
+        Progress completedProgress = new Progress();
+        completedProgress.setUser(user);
+        completedProgress.setMission(mission);
+        completedProgress.setCompleted(true);
+        when(progressRepository.findByUserIdAndMissionId(USER_ID, MISSION_ID)).thenReturn(Optional.of(completedProgress));
+        when(progressRepository.countPendingMissions(USER_ID, HTTP_TRACK_ID)).thenReturn(0L);
+
+        service.submitAttempt(user, MISSION_ID, request("{\"body\":{\"name\":\"Demo product\"}}"), "pt-BR");
+
+        verify(badgeService).awardBadgeIfEligible(user, "TRACK_1_COMPLETED");
+        verify(xpEventRepository, never()).save(any());
+    }
+
+    @Test
+    void trackBadgeIsNotAwardedWhileMissionsArePending() {
+        when(progressRepository.findByUserIdAndMissionId(USER_ID, MISSION_ID)).thenReturn(Optional.empty());
+        when(progressRepository.countPendingMissions(USER_ID, HTTP_TRACK_ID)).thenReturn(1L);
+
+        service.submitAttempt(user, MISSION_ID, request("{\"body\":{\"name\":\"Demo product\"}}"), "pt-BR");
+
+        verify(badgeService).awardBadgeIfEligible(user, "FIRST_MISSION_COMPLETED");
+        verify(badgeService, never()).awardBadgeIfEligible(user, "TRACK_1_COMPLETED");
     }
 
     private AttemptRequest request(String answer) {
