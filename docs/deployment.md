@@ -118,6 +118,21 @@ Regras importantes:
 
 O backend aplica migrations automaticamente ao iniciar.
 
+### E-mails com maiúsculas
+
+Cadastro, login e recuperação de senha ignoram maiúsculas no e-mail, e contas novas são gravadas em minúsculas. A migration V29 converte as contas antigas, exceto quando duas ou mais usam o mesmo endereço com grafias diferentes. Essas não são alteradas, unidas nem apagadas: cada uma continua acessível pela grafia exata do cadastro, e o log do Flyway registra quantos endereços estão nessa situação.
+
+Para listá-las:
+
+```sql
+SELECT LOWER(email) AS endereco, COUNT(*) AS contas
+FROM users GROUP BY LOWER(email) HAVING COUNT(*) > 1;
+```
+
+Decida com o titular qual conta manter e faça backup antes. Depois de remover ou alterar o e-mail das demais, converta a que ficou com `UPDATE users SET email = LOWER(email) WHERE id = '<id da conta mantida>';`.
+
+Quem tiver o e-mail convertido precisa entrar de novo: a sessão anterior deixa de valer.
+
 ## Build do backend
 
 ### Local
