@@ -319,7 +319,7 @@ export default function LessonDetail() {
               }
 
               return (
-                <p key={i}>
+                <p key={i} className="whitespace-pre-line">
                   <ConceptText text={paragraph} glossaryJson={lesson.glossary} />
                 </p>
               );

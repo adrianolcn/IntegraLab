@@ -18,7 +18,7 @@ export default function HeaderBodyComparator({ glossaryJson }: HeaderBodyCompara
             <div className="absolute top-0 left-0 w-0 h-0 border-l-[80px] border-l-transparent border-r-[80px] border-r-transparent border-t-[40px] border-t-slate-200 dark:border-t-slate-600"></div>
             {/* Stamps/Metadata */}
             <div className="absolute top-2 right-2 w-6 h-8 border border-red-300 dark:border-red-800/50 bg-red-50 dark:bg-red-900/20 flex flex-col items-center justify-center">
-              <span className="text-[6px] font-bold text-red-500">SELO</span>
+              <span className="text-[6px] font-bold text-red-500">{t('hbc.stamp')}</span>
             </div>
             <div className="absolute bottom-2 left-3 flex flex-col gap-1">
               <div className="h-1 w-16 bg-slate-300 dark:bg-slate-600 rounded"></div>

@@ -64,7 +64,7 @@ export default function JsonExplorer({ glossaryJson }: JsonExplorerProps) {
               className={`cursor-pointer transition-colors p-1 rounded ${activeItem === 'string' ? 'bg-white/20' : 'hover:bg-white/10'}`}
               onClick={() => setActiveItem('string')}
             >
-              <span className="break-all text-green-400">"Produto Demo"</span>
+              <span className="break-all text-green-400">"{t('json.demoProduct')}"</span>
             </span>
             <span 
               className={`cursor-pointer transition-colors p-1 rounded ${activeItem === 'comma' ? 'bg-white/20 text-red-400' : 'hover:bg-white/10 text-amber-200'}`}

@@ -4,6 +4,7 @@ import Landing from './pages/Landing';
 import Navbar from './components/Navbar';
 import { ThemeProvider } from './contexts/ThemeContext';
 import { AuthProvider, useAuth } from './contexts/AuthContext';
+import { useTranslation } from 'react-i18next';
 import './i18n';
 
 const Requestia = lazy(() => import('./pages/Requestia'));
@@ -19,6 +20,7 @@ const MissionDetail = lazy(() => import('./pages/catalog/MissionDetail'));
 const LessonDetail = lazy(() => import('./pages/catalog/LessonDetail'));
 
 function RouteLoading() {
+  const { t } = useTranslation();
   return (
     <div className="flex min-h-[60vh] items-center justify-center px-4">
       <div className="glass-panel-elevated flex w-full max-w-md flex-col items-center gap-4 rounded-3xl p-8 text-center">
@@ -28,7 +30,7 @@ function RouteLoading() {
             IntegraLab
           </p>
           <p className="mt-2 text-base font-medium text-textMuted">
-            Carregando a próxima experiência...
+            {t('common.loadingNext')}
           </p>
         </div>
       </div>
@@ -37,8 +39,9 @@ function RouteLoading() {
 }
 
 const PrivateRoute = ({ children }: { children: React.ReactNode }) => {
+  const { t } = useTranslation();
   const { user, isLoading } = useAuth();
-  if (isLoading) return <div>Carregando...</div>;
+  if (isLoading) return <div role="status" className="p-12 text-center text-textMuted">{t('common.loading')}</div>;
   if (!user) return <Navigate to="/login" replace />;
   return <>{children}</>;
 };
@@ -81,7 +84,7 @@ function AppRoutes() {
           </Suspense>
         </main>
         <footer className="glass-panel py-6 text-center text-textMuted mt-auto rounded-none border-b-0 border-l-0 border-r-0">
-          <p>© {new Date().getFullYear()} IntegraLab. Fase 1.</p>
+          <p>© {new Date().getFullYear()} IntegraLab</p>
         </footer>
       </div>
     </div>

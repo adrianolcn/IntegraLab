@@ -25,6 +25,7 @@ export default {
         surface: 'var(--bg-surface)',
         surfaceElevated: 'var(--bg-surface-elevated)',
         textPrimary: 'var(--text-primary)',
+        textMain: 'var(--text-primary)',
         textSecondary: 'var(--text-secondary)',
         textMuted: 'var(--text-muted)',
         borderSubtle: 'var(--border-subtle)',

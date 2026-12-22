@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { api, type SandboxResponse } from '../../../lib/api';
+import { api, ApiError, type SandboxResponse } from '../../../lib/api';
 
 type SandboxPreset = {
   method: string;
@@ -121,8 +121,8 @@ export default function HttpSandboxPanel({ missionSlug, onExecuted }: HttpSandbo
           statusCode: 400,
           statusText: 'Bad Request',
           responseBody: { error: t('sandbox.invalidJson') },
-          logs: ['Failed to parse JSON body.'],
-          hints: ['Check if your JSON is well-formed.']
+          logs: [t('sandbox.invalidJsonLog')],
+          hints: [t('sandbox.invalidJsonHint')]
         });
         setLoading(false);
         return;
@@ -139,11 +139,12 @@ export default function HttpSandboxPanel({ missionSlug, onExecuted }: HttpSandbo
       setResponse(res);
       onExecuted?.();
     } catch (error) {
+      const message = error instanceof ApiError && error.status === 429 ? t('errors.rateLimited') : t('errors.generic');
       setResponse({
         statusCode: 500,
         statusText: 'Internal Server Error',
-        responseBody: { error: error instanceof Error ? error.message : 'Unknown error' },
-        logs: ['Network or unexpected error occurred.'],
+        responseBody: { error: message },
+        logs: [t('sandbox.networkLog')],
         hints: []
       });
     } finally {
@@ -252,7 +253,7 @@ export default function HttpSandboxPanel({ missionSlug, onExecuted }: HttpSandbo
             id="sandbox-body"
             value={body}
             onChange={(e) => setBody(e.target.value)}
-            placeholder="{\n  \n}"
+            placeholder={'{\n  \n}'}
             className="w-full flex-1 min-h-[120px] bg-white dark:bg-slate-800 border border-borderStrong rounded-md px-3 py-2 text-sm text-textPrimary focus:ring-2 focus:ring-primary-500 outline-none font-mono resize-y transition-colors"
           />
         </div>
@@ -285,7 +286,7 @@ export default function HttpSandboxPanel({ missionSlug, onExecuted }: HttpSandbo
         {response ? (
           <div className="flex flex-col h-full animate-fadeIn">
             <div className="flex justify-between items-center mb-4 pb-4 border-b border-borderStrong">
-              <h4 className="text-sm font-bold text-textSecondary uppercase">{t('sandbox.response')}</h4>
+              <h4 className="text-sm font-bold text-textSecondary uppercase">{t('sandbox.responseTitle')}</h4>
               <div className="flex items-center gap-2">
                 <span className="text-xs text-textMuted uppercase">{t('sandbox.status')}</span>
                 <span role="status" aria-live="polite" className={`px-2 py-0.5 rounded text-sm font-mono font-bold text-white ${response.statusCode >= 400 ? 'bg-red-500' : 'bg-emerald-500'}`}>

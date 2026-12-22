@@ -81,7 +81,9 @@
     "review_track": "Revisar trilha",
     "badges_title": "Conquistas",
     "badges_empty": "Conclua sua primeira missão para ganhar uma conquista.",
-    "badges_error": "Não foi possível carregar suas conquistas."
+    "badges_error": "Não foi possível carregar suas conquistas.",
+    "track_title": "Fundamentos de APIs HTTP",
+    "track_desc": "Aprenda como uma API funciona por dentro, acompanhando uma requisição do cliente até a resposta final."
   },
   "requestia": {
     "title": "Mapa de Requestia",
@@ -168,8 +170,10 @@
     "available": "Disponível",
     "module_number": "Módulo {{number}}",
     "step_count": "{{completed}} de {{total}} etapas concluídas",
-    "lessons": "aulas",
-    "missions": "missões",
+    "lessons_one": "aula",
+    "lessons_other": "aulas",
+    "missions_one": "missão",
+    "missions_other": "missões",
     "module_progress": "Progresso do módulo",
     "review_module": "Revisar módulo",
     "continue_module": "Continuar módulo",
@@ -242,13 +246,92 @@
     "start": "Começar Trilha",
     "module": "Módulo",
     "pending_req": "Requisito pendente",
-    "theory_only_module": "Este módulo já tem teoria disponível. Estude a aula para preparar sua base antes das próximas missões."
+    "theory_only_module": "Este módulo já tem teoria disponível. Estude a aula para preparar sua base antes das próximas missões.",
+    "not_found": "Trilha não encontrada.",
+    "empty_missions": "Nenhuma missão cadastrada neste módulo ainda.",
+    "missionsLabel": "Missões"
   },
   "status": {
     "available": "Disponível",
     "locked": "Bloqueado",
     "coming_soon": "Em breve",
-    "completed": "Concluída"
+    "completed": "Concluída",
+    "error_msg": "O backend não está acessível no momento. Tente novamente em instantes.",
+    "title": "Status do Sistema",
+    "subtitle": "Diagnóstico de conectividade com a API base.",
+    "verifying": "Verificando conectividade...",
+    "fail_title": "Conexão Falhou",
+    "success_title": "Sistemas Operacionais",
+    "success_msg": "O backend respondeu com sucesso.",
+    "payload": "Payload recebido (/api/health)",
+    "2xx": {
+      "desc": "Sucesso"
+    },
+    "3xx": {
+      "desc": "Redirecionamento"
+    },
+    "4xx": {
+      "desc": "Erro do Cliente"
+    },
+    "5xx": {
+      "desc": "Erro do Servidor"
+    },
+    "200": {
+      "meaning": "Requisição bem sucedida.",
+      "when": "Usado principalmente em requisições {{GET}} para devolver dados e em {{PUT}}/{{PATCH}} ao atualizar registros."
+    },
+    "201": {
+      "meaning": "Recurso criado com sucesso.",
+      "when": "A resposta correta e semântica para um {{POST}} bem sucedido."
+    },
+    "204": {
+      "meaning": "Sucesso, mas sem corpo de resposta.",
+      "when": "Padrão ouro para um {{DELETE}} bem sucedido. A ação ocorreu, mas não há um {{JSON}} para devolver no {{Body}}."
+    },
+    "301": {
+      "meaning": "A URL antiga não existe mais.",
+      "when": "A API instrui o {{Cliente}} de que o {{Endpoint}} mudou de forma definitiva e o navegador deve atualizar seus favoritos."
+    },
+    "302": {
+      "meaning": "Redirecionamento temporário.",
+      "when": "Útil para redirecionar usuários não logados para a tela de login."
+    },
+    "400": {
+      "meaning": "Erro genérico de sintaxe ou estrutura.",
+      "when": "O {{Cliente}} enviou um {{JSON}} quebrado, esqueceu aspas, ou faltou um campo estrutural primário."
+    },
+    "401": {
+      "meaning": "Falta de autenticação.",
+      "when": "O {{Cliente}} tentou acessar uma rota privada mas não enviou o {{Token}} no {{Header}}, ou o token expirou."
+    },
+    "403": {
+      "meaning": "Sem permissão (já autenticado).",
+      "when": "O servidor reconhece quem você é (tem {{Token}}), mas você é um usuário comum tentando deletar o banco de dados (ação de admin)."
+    },
+    "404": {
+      "meaning": "Recurso ou rota não existe.",
+      "when": "Você buscou o usuário de ID 9999 e ele não existe. ATENÇÃO: 404 não significa que o {{Servidor}} caiu, apenas que não achou aquele dado."
+    },
+    "405": {
+      "meaning": "Método errado para a rota.",
+      "when": "A rota `/usuarios` só aceita {{GET}}, e você enviou um {{POST}}."
+    },
+    "409": {
+      "meaning": "Conflito de estado.",
+      "when": "Tentar criar um usuário com um e-mail que já está cadastrado no sistema."
+    },
+    "422": {
+      "meaning": "Regra de negócio violada.",
+      "when": "O {{JSON}} está estruturalmente perfeito (não é 400), mas um valor viola a regra (ex: transferir 50 reais de uma conta que tem saldo 0)."
+    },
+    "500": {
+      "meaning": "Falha genérica no código ou banco.",
+      "when": "O Backend tentou acessar uma variável nula ou o banco caiu. O {{Cliente}} não pode fazer nada para consertar, apenas aguardar."
+    },
+    "labels": {
+      "meaning": "Significado",
+      "when": "Quando acontece?"
+    }
   },
   "actions": {
     "continue": "Continuar",
@@ -285,7 +368,9 @@
     "request_json_placeholder": "{\n  \"method\": \"POST\",\n  \"path\": \"/products\",\n  \"headers\": { \"Content-Type\": \"application/json\" },\n  \"body\": { \"name\": \"Produto Demo\" }\n}",
     "input_cmd": "Comando do Terminal / Resposta da Missão:",
     "processing": "Processando...",
-    "submit_btn": "Submeter Requisição"
+    "submit_btn": "Submeter Requisição",
+    "locked_desc": "Conclua a missão anterior para liberar esta etapa.",
+    "study_theory_hint": "Estude a teoria deste módulo para entender melhor o que será praticado."
   },
   "flow": {
     "run": "Executar fluxo",
@@ -308,7 +393,73 @@
     "statusCode": "Código",
     "noPayload": "Sem payload",
     "noResponse": "Sem resposta",
-    "finished": "Fluxo concluído"
+    "finished": "Fluxo concluído",
+    "importanceClient": "É aqui que a intenção da pessoa usuária vira uma ação técnica. Se o ponto de partida estiver errado, todo o resto nasce desalinhado.",
+    "importanceRequest": "Método, headers e body definidos aqui mudam o comportamento da API. Esta etapa costuma explicar por que um cenário deu certo ou falhou cedo.",
+    "importanceEndpoint": "O endpoint é o endereço da conversa. Se o caminho estiver errado, a requisição nem alcança a lógica que o aluno espera testar.",
+    "importanceApi": "A API é a porta de entrada: recebe, valida, autentica e escolhe quem vai continuar o processamento.",
+    "importanceService": "A regra de negócio é onde a missão realmente decide o destino da requisição. Aqui surgem validações, permissões e decisões de resposta.",
+    "importanceDatabase": "Quando há banco, esta etapa mostra que a resposta final depende do estado real dos dados e não só da forma da request.",
+    "importanceResponseError": "O response deixa visível o ponto de ruptura. O status code e o payload contam a história do erro sem precisar adivinhar.",
+    "importanceResponseSuccess": "O response é a tradução final do processamento em um pacote técnico legível para o cliente.",
+    "importanceUi": "A interface é onde o resultado técnico ganha significado para a pessoa usuária: sucesso, erro, bloqueio ou ausência de dados.",
+    "importanceDefault": "Esta etapa explica como a requisição avança até virar um resultado observável.",
+    "effectBeforeStart": "Antes de iniciar, a simulação mostra a rota completa para o aluno entender o terreno que a requisição vai percorrer.",
+    "effectErrorPrefix": "Neste cenário, o efeito principal aparece aqui:",
+    "effectErrorGeneric": "Neste cenário, a jornada muda antes do final porque a API rejeita ou interrompe a requisição nesta fase.",
+    "effectSuccessEnd": "Neste cenário, a jornada completou o percurso e o aluno já consegue enxergar o efeito final da chamada.",
+    "effectSuccessProgress": "Neste cenário, esta etapa prepara a próxima transição do fluxo sem causar ruptura na requisição.",
+    "clientNode": "Seu computador",
+    "apiNode": "API",
+    "serviceNode": "Serviço / regra",
+    "databaseNode": "Banco de dados",
+    "uiErrorNode": "Erro exibido na interface",
+    "uiNode": "Resultado na interface",
+    "client": "Cliente",
+    "requestOrigin": "Origem da requisição",
+    "clientDescription": "A pessoa usuária inicia a ação e dispara a conversa HTTP.",
+    "outgoingRequest": "O pacote sai do cliente",
+    "requestDescription": "Método, caminho, headers e body formam a requisição que vai viajar pela arquitetura.",
+    "endpointSubtitle": "O endereço chamado",
+    "endpointDescription": "A request acerta uma rota específica e pede entrada naquele caminho.",
+    "api": "API",
+    "apiSubtitle": "Camada de entrada",
+    "apiDescription": "A API recebe, interpreta e encaminha o pedido para a camada correta.",
+    "service": "Serviço",
+    "serviceSubtitle": "Regra de negócio",
+    "serviceDescription": "A lógica decide o que fazer com a chamada e qual resposta faz sentido produzir.",
+    "database": "Banco",
+    "databaseSubtitle": "Consulta ou persistência",
+    "databaseDescription": "Quando necessário, a missão toca nos dados para completar a resposta.",
+    "responseSubtitle": "Retorno técnico gerado",
+    "responseDescription": "O servidor monta o status code e o payload que voltarão para o cliente.",
+    "result": "Interface",
+    "resultError": "O aluno enxerga o erro",
+    "resultSuccess": "O aluno enxerga o resultado",
+    "uiDescription": "A interface traduz o resultado técnico em algo compreensível para a pessoa usuária.",
+    "guidedMissionSimulation": "Simulação guiada da missão",
+    "didacticSummary": "Acompanhe o percurso da chamada HTTP como uma jornada orientada, sem depender de um canvas técnico aberto.",
+    "statusExpected": "Status esperado",
+    "currentStage": "Etapa atual",
+    "readyToStart": "Pronto para iniciar",
+    "currentScenario": "Leitura do cenário",
+    "stepThroughJourney": "Percorra a jornada",
+    "stepThroughJourneyDescription": "Use os controles para avançar pela história da requisição ou clique em um ponto da arquitetura para saltar diretamente até ele.",
+    "architectureRoute": "Rota arquitetural",
+    "architectureRouteDescription": "Esta coluna mostra o caminho conceitual da requisição, do ponto de origem até o resultado final.",
+    "now": "Agora",
+    "finalState": "Estado final",
+    "whatHappensNow": "O que acontece aqui",
+    "whyThisMatters": "Por que isso importa",
+    "scenarioImpact": "Efeito do cenário atual",
+    "requestPreview": "Request relacionado",
+    "responsePreview": "Response relacionado",
+    "liveNarration": "Leitura viva da etapa",
+    "executionMoments": "Momentos da execução",
+    "executionMomentsDescription": "Cada passo abaixo representa um momento técnico real da missão e ajuda a localizar a falha ou o sucesso com precisão.",
+    "readyToTravel": "Pronto para percorrer a requisição",
+    "startHint": "Inicie a simulação para acompanhar a rota da request com foco total na etapa ativa e no impacto pedagógico de cada transição.",
+    "narrationFallback": "A requisição percorre as camadas até a resposta voltar para a interface."
   },
   "interactiveFlow": {
     "kicker": "Fluxo guiado",
@@ -492,7 +643,9 @@
         "desc": "O {{Body}} da {{Response}} entrega dados, mensagens ou detalhes de erro. Ele é o material que a {{Interface}} vai interpretar.",
         "debug": "Ignorar o corpo da resposta é desperdiçar a explicação que a API acabou de te dar."
       }
-    }
+    },
+    "requestActor": "Cliente",
+    "responseActor": "Servidor"
   },
   "rrExamples": {
     "kicker": "Casos clássicos",
@@ -588,27 +741,37 @@
     "status": "Status",
     "networkError": "Erro de Rede",
     "checkConnection": "Verifique se o backend está rodando em {url}",
-    "noResponseYet": "Envie uma requisição para ver a resposta aqui"
+    "noResponseYet": "Envie uma requisição para ver a resposta aqui",
+    "responseTitle": "Resposta",
+    "invalidJsonLog": "O body não pôde ser lido como JSON.",
+    "invalidJsonHint": "Confira aspas, vírgulas e chaves do JSON.",
+    "networkLog": "A simulação não respondeu."
   },
   "lab": {
     "chooseScenarioTitle": "Escolha um cenário",
     "chooseScenarioDescription": "Teste como headers e autenticação mudam a resposta da API.",
     "perfect": {
       "label": "Requisição Perfeita",
-      "short": "Headers e body corretos."
+      "short": "Headers e body corretos.",
+      "exp": "O {{Servidor}} olhou para o {{Header}} `Content-Type`, viu que era um {{JSON}}, preparou o interpretador correto, leu o {{Body}} e salvou os dados. Tudo certo!"
     },
     "no_content_type": {
       "label": "Esquecer Content-Type",
-      "short": "Body enviado sem informar o formato."
+      "short": "Body enviado sem informar o formato.",
+      "exp": "Apesar do {{Body}} ser um {{JSON}} válido, a API não tem obrigação de adivinhar. O erro {{415 Unsupported Media Type}} indica que o {{Servidor}} se recusou a processar o formato desconhecido."
     },
     "wrong_content_type": {
       "label": "Mentir no Content-Type",
-      "short": "Header diz uma coisa, body entrega outra."
+      "short": "Header diz uma coisa, body entrega outra.",
+      "exp": "Você prometeu que enviaria XML no {{Header}}, mas mandou um {{JSON}} no {{Body}}. O parser de XML do {{Servidor}} quebrou tentando ler chaves e gerou um {{400 Bad Request}}."
     },
     "no_auth": {
       "label": "Esquecer Authorization",
-      "short": "Endpoint protegido sem token."
-    }
+      "short": "Endpoint protegido sem token.",
+      "exp": "Você não mandou o {{Bearer Token}} no {{Header}} `Authorization`. A API barrou o {{Request}} antes mesmo de olhar para o {{Body}}."
+    },
+    "clientRequest": "Request do Cliente",
+    "serverResult": "Resultado do Servidor"
   },
   "lesson": {
     "studyConcept": "Estudar conceito",
@@ -648,5 +811,454 @@
     "theoryBadge": "Teoria",
     "minRead": "min leitura",
     "lessonContext": "Relação com esta aula"
+  },
+  "aec": {
+    "401": {
+      "desc": "O {{Servidor}} não sabe quem você é. Falha de {{Autenticação}}.",
+      "c1": "Você não enviou o {{Header}} `Authorization`.",
+      "c2": "Você enviou, mas esqueceu a palavra `Bearer`.",
+      "c3": "O seu {{Token}} expirou de tempo."
+    },
+    "403": {
+      "desc": "O {{Servidor}} sabe quem você é, mas recusa seu acesso. Falha de {{Autorização}}.",
+      "c1": "Você enviou um {{Bearer Token}} perfeitamente válido.",
+      "c2": "Mas sua conta tem perfil \"Aluno\" e a rota exige \"Admin\".",
+      "c3": "Você tentou deletar uma foto que pertence a outro usuário."
+    },
+    "meaning": "O que significa?",
+    "causes": "Causas Comuns"
+  },
+  "authflow": {
+    "s1": {
+      "title": "Credenciais",
+      "desc": "O {{Cliente}} envia login e senha no {{Body}} de um {{POST}}."
+    },
+    "s2": {
+      "title": "Validação",
+      "desc": "O {{Servidor}} checa as {{Credenciais}} no banco de dados."
+    },
+    "s3": {
+      "title": "Emissão do Token",
+      "desc": "Aprovado! O {{Servidor}} devolve um {{Token}} (ex: {{JWT}}) na {{Response}}."
+    },
+    "s4": {
+      "title": "Armazenamento",
+      "desc": "O {{Cliente}} guarda o {{Token}} temporariamente (na memória ou cache local)."
+    },
+    "s5": {
+      "title": "Endpoint Protegido",
+      "desc": "O {{Cliente}} quer acessar uma rota bloqueada, como `/meus-pedidos`."
+    },
+    "s6": {
+      "title": "O Header Authorization",
+      "desc": "A mágica acontece: o {{Cliente}} injeta o {{Token}} no {{Header}} `Authorization` usando o prefixo `Bearer`."
+    },
+    "s7": {
+      "title": "Validação do Token",
+      "desc": "O {{Servidor}} inspeciona o {{Header}}, valida a assinatura criptográfica do {{Token}} e a data de expiração."
+    },
+    "s8": {
+      "title": "Acesso Concedido",
+      "desc": "Identidade comprovada. O {{Servidor}} envia os dados ({{Response}} 200) ou nega ({{401 Unauthorized}} / {{403 Forbidden}})."
+    },
+    "client": "Cliente",
+    "server": "Servidor"
+  },
+  "avsa": {
+    "authn": {
+      "label": "1. Autenticação",
+      "desc": "É o processo de comprovar a sua identidade. Ocorre quando você faz Login e recebe o seu {{Token}}.",
+      "question": "Quem é você?",
+      "example": "Mostrar sua identidade (RG) ou crachá na portaria do prédio."
+    },
+    "authz": {
+      "label": "2. Autorização",
+      "desc": "É o processo de verificar se você tem permissão (roles) para acessar aquele recurso específico.",
+      "question": "O que pode fazer?",
+      "example": "Você já entrou no prédio (autenticado), mas o seu crachá não abre a porta do cofre da gerência (não autorizado)."
+    },
+    "realWorld": "Exemplo no mundo real"
+  },
+  "bearer": {
+    "header": "A chave do {{Header}} HTTP reservada pelos navegadores e servidores para transporte de {{Credenciais}}. Nunca coloque o token no {{Body}} de um GET.",
+    "bearer": "O \"Esquema\" de autenticação. A palavra \"Bearer\" significa \"Portador\". Literalmente: \"Conceda acesso ao portador deste token\". O espaço após a palavra é obrigatório!",
+    "token": "A string embaralhada emitida pelo servidor (muitas vezes um {{JWT}}). É ela que carrega a validade da sua {{Sessão}} atual.",
+    "hint": "Passe o mouse ou clique nas partes do código acima."
+  },
+  "chk": {
+    "1": "O {{Método HTTP}} usado (GET, POST) condiz com a documentação?",
+    "2": "O {{Endpoint}} (URL completa e {{Path}}) foi digitado corretamente, sem letras faltando?",
+    "3": "Os {{Query Params}} não estão com erros de formatação (`?id=1&name=x`)?",
+    "4": "Os {{Headers}} obrigatórios (como `Accept` ou `API-Key`) estão lá?",
+    "5": "O {{JSON}} do {{Body}} está sintaticamente perfeito (aspas e chaves fechadas)?",
+    "6": "O {{Payload}} é coerente com a regra de negócio (ex: não tentou comprar -1 produtos)?",
+    "7": "O {{Bearer Token}} foi anexado na raiz do {{Authorization}}?",
+    "8": "O {{Token}} ainda está dentro do tempo de validade?",
+    "9": "Você declarou o {{Content-Type}} para avisar a API que está mandando JSON?",
+    "10": "O {{Status Code}} aponta para {{Erro do Cliente}} (4xx) ou {{Erro do Servidor}} (5xx)?",
+    "11": "O erro é reprodutível todas as vezes que eu clico em \"Send\"?",
+    "title": "Checklist de Investigação"
+  },
+  "debug": {
+    "s1": {
+      "title": "Identificar o Status Code",
+      "desc": "Comece sempre pelo {{Status Code}}. Ele diz se o problema é do Cliente (4xx) ou do Servidor (5xx)."
+    },
+    "s2": {
+      "title": "Ler Response Body",
+      "desc": "A {{Response}} costuma trazer um {{JSON}} com a mensagem de erro específica. Não ignore o que a API está tentando te dizer!"
+    },
+    "s3": {
+      "title": "Conferir Método HTTP",
+      "desc": "Você tentou fazer um GET onde deveria ser POST? Isso gera um erro {{405 Method Not Allowed}}."
+    },
+    "s4": {
+      "title": "Conferir Endpoint/Path",
+      "desc": "Erros de digitação no {{Path}} (ex: `/usrs` em vez de `/users`) retornam {{404 Not Found}}."
+    },
+    "s5": {
+      "title": "Conferir Query Params",
+      "desc": "Parâmetros de busca ({{Query Params}}) estão corretos na URL? Ex: `?page=1&sort=asc`."
+    },
+    "s6": {
+      "title": "Conferir Headers",
+      "desc": "Os metadados como {{Content-Type}} estão presentes? Esquecer isso costuma gerar um erro {{415 Unsupported Media Type}}."
+    },
+    "s7": {
+      "title": "Conferir Body/Payload",
+      "desc": "Seu {{JSON}} no {{Body}} tem erros de sintaxe ({{400 Bad Request}}) ou viola regras de negócio ({{422 Unprocessable Entity}})?"
+    },
+    "s8": {
+      "title": "Conferir Authorization",
+      "desc": "O {{Bearer Token}} foi enviado no {{Header}} de {{Authorization}}? Se não, espere um {{401 Unauthorized}}."
+    },
+    "s9": {
+      "title": "Verificar Logs/Correlation ID",
+      "desc": "Se for um {{500 Internal Server Error}}, copie o {{Correlation ID}} e busque os rastros no {{Log}} do servidor."
+    },
+    "s10": {
+      "title": "Formular Hipótese",
+      "desc": "Junte as evidências (Status + Mensagem + Logs) e defina qual o componente que está falhando no {{Debug}}."
+    },
+    "s11": {
+      "title": "Corrigir e Testar Novamente",
+      "desc": "Altere a {{Request}} e dispare. Se o erro mudar, você está progredindo no {{Debug}}!"
+    }
+  },
+  "ecommerce": {
+    "get": {
+      "objective": "Lista o catálogo de produtos disponíveis para compra.",
+      "effect": "Não altera nada no servidor (idempotente). O usuário apenas visualiza os itens."
+    },
+    "post": {
+      "objective": "Cria um novo pedido com os itens do carrinho e finaliza a compra.",
+      "effect": "Altera o estado do sistema e envia um {{Body}} (não idempotente). Clicar duas vezes cria dois pedidos!"
+    },
+    "patch": {
+      "objective": "Altera apenas uma informação específica do perfil do usuário.",
+      "effect": "Atualiza parcialmente o registro, como trocar o telefone de contato no banco de dados."
+    },
+    "objectiveLabel": "Objetivo",
+    "effectLabel": "Efeito",
+    "statusLabel": "Status Comum"
+  },
+  "err": {
+    "400": {
+      "desc": "O servidor não conseguiu entender a requisição devido a sintaxe inválida.",
+      "cause": "{{JSON}} quebrado (falta de aspas/chaves) ou URL malformada.",
+      "fix": "Copie o {{Payload}} e valide em um formatador online de JSON. Corrija a sintaxe.",
+      "who": "Desenvolvedor Frontend / Integrador",
+      "example": "`{ \"name\": \"Admin\", }` <- Vírgula sobrando."
+    },
+    "401": {
+      "desc": "Ação negada por falta de credenciais válidas.",
+      "cause": "{{Header}} `Authorization` ausente, ou {{Bearer Token}} expirado.",
+      "fix": "Faça login novamente para obter um novo token, e garanta que está no formato correto.",
+      "who": "Desenvolvedor Frontend / Usuário",
+      "example": "`Authorization: abcd` <- Faltou a palavra Bearer."
+    },
+    "403": {
+      "desc": "Acesso recusado a um recurso específico, mesmo estando autenticado.",
+      "cause": "O {{Token}} é real, mas o usuário tem perfil \"leitor\" e tentou \"deletar\".",
+      "fix": "Verifique se a role do usuário no banco de dados permite acessar este {{Endpoint}}.",
+      "who": "Suporte / Administrador de Acessos",
+      "example": "`DELETE /users/admin` com token de estudante."
+    },
+    "404": {
+      "desc": "O recurso solicitado não pôde ser encontrado.",
+      "cause": "O {{Path}} foi digitado errado, ou o ID (ex: usuário 999) foi deletado.",
+      "fix": "Confira a aba \"Network\". Se o {{Endpoint}} estiver certo, o dado realmente não existe no banco.",
+      "who": "Desenvolvedor Frontend",
+      "example": "`GET /api/v1/usrs` <- Erro de digitação."
+    },
+    "405": {
+      "desc": "O método utilizado é conhecido pelo servidor mas não é suportado pelo recurso.",
+      "cause": "A documentação pede POST, mas o código disparou um GET.",
+      "fix": "Troque o {{Método HTTP}} na chamada da função fetch() ou Axios.",
+      "who": "Desenvolvedor Frontend",
+      "example": "`GET /login` ao invés de `POST /login`."
+    },
+    "409": {
+      "desc": "A requisição conflita com o estado atual do servidor.",
+      "cause": "Tentar cadastrar um email que já existe no banco de dados.",
+      "fix": "Trate a {{Response}} e mostre um aviso gentil: \"Este email já está em uso\".",
+      "who": "Desenvolvedor Frontend / Usuário",
+      "example": "`POST /users` com email já cadastrado."
+    },
+    "415": {
+      "desc": "O formato do payload é um formato não suportado.",
+      "cause": "Você enviou um {{JSON}}, mas não avisou o servidor através dos {{Headers}}.",
+      "fix": "Adicione `Content-Type: application/json` no cabeçalho da sua {{Request}}.",
+      "who": "Desenvolvedor Frontend",
+      "example": "Esquecer o header Content-Type."
+    },
+    "422": {
+      "desc": "Sintaxe correta, mas com erro semântico na regra de negócio.",
+      "cause": "O {{JSON}} está perfeito, mas você tentou transferir $500 tendo $0 de saldo.",
+      "fix": "Leia o campo `message` retornado no {{Body}} da {{Response}} para saber qual regra você quebrou.",
+      "who": "Desenvolvedor Frontend",
+      "example": "`{ \"age\": -5 }` <- Idade não pode ser negativa."
+    },
+    "500": {
+      "desc": "O servidor encontrou uma condição inesperada que o impediu de atender à requisição.",
+      "cause": "Banco de dados caiu, NullPointerException no backend, ou disco lotado.",
+      "fix": "Copie o {{Correlation ID}} retornado e faça uma busca nos {{Logs}} do servidor (ex: Datadog/Kibana).",
+      "who": "Desenvolvedor Backend / DevOps",
+      "example": "Uma variável que deveria ter texto chegou `null` e o servidor quebrou ao tentar ler."
+    },
+    "catalog": "Catálogo de Erros",
+    "client": "Erro do Cliente",
+    "server": "Erro do Servidor",
+    "causeLabel": "Causa Provável",
+    "whoLabel": "Quem Investiga?",
+    "fixLabel": "Como Corrigir",
+    "exampleLabel": "Exemplo Prático"
+  },
+  "hbc": {
+    "header": {
+      "title": "{{Header}} (O Envelope)",
+      "desc": "Metadados invisíveis da requisição. Não carrega a \"mensagem\" principal, mas sim as configurações logísticas de como essa mensagem deve ser tratada."
+    },
+    "body": {
+      "title": "{{Body}} (A Carta)",
+      "desc": "A carga útil ({{Payload}}). Onde a verdadeira massa de dados da operação viaja, como os dados completos de um formulário preenchido pelo usuário."
+    },
+    "stamp": "SELO"
+  },
+  "anatomy": {
+    "method": {
+      "title": "Método HTTP",
+      "desc": "O verbo de ação, como {{POST}} ou {{GET}}. Define qual operação o {{Cliente}} deseja realizar.",
+      "error": "Usar um método errado pode gerar um {{405 Method Not Allowed}}."
+    },
+    "path": {
+      "title": "Endpoint (Caminho)",
+      "desc": "O endereço na URL para onde a requisição vai, ex: `/api/users`. Define o recurso alvo.",
+      "error": "Errar o path gera o famoso erro {{404 Not Found}}."
+    },
+    "headers": {
+      "title": "Headers (Cabeçalhos)",
+      "desc": "Os metadados invisíveis que acompanham o {{Request}}. Servem para enviar {{Autenticação}} e avisar o {{Content-Type}}.",
+      "error": "Esquecer o token de auth gera {{401 Unauthorized}}."
+    },
+    "body": {
+      "title": "Body (Corpo)",
+      "desc": "O {{Payload}} principal. Onde os dados grandes (como um {{JSON}} de formulário) viajam.",
+      "error": "Errar a sintaxe JSON aqui dentro gera {{400 Bad Request}}."
+    },
+    "response": {
+      "title": "Response (A Resposta)",
+      "desc": "O que o servidor devolve. Inclui um {{Status Code}} (ex: 201 Created) e muitas vezes um próprio Body com o resultado da ação.",
+      "error": "Não verificar o status code e assumir que tudo deu certo é o maior erro de frontends iniciantes."
+    },
+    "hint": "Clique nas partes do código para entender:",
+    "serverProcess": "Servidor Processa...",
+    "hintSelect": "Selecione uma parte do código para ver a explicação detalhada.",
+    "what": "O que é?",
+    "commonMistake": "Erro Comum"
+  },
+  "json": {
+    "braces": {
+      "title": "Chaves e Estrutura",
+      "desc": "O {{JSON}} geralmente começa e termina com chaves `{}`. Isso indica um Objeto. Se começar com `[]`, é um Array (uma lista)."
+    },
+    "key": {
+      "title": "Chaves (Keys)",
+      "desc": "Em {{JSON}}, o nome de uma propriedade SEMPRE precisa estar entre **aspas duplas**. Aspas simples vão quebrar o parse gerando {{400 Bad Request}}."
+    },
+    "string": {
+      "title": "Strings (Texto)",
+      "desc": "Valores de texto também precisam estar obrigatoriamente entre aspas duplas."
+    },
+    "number": {
+      "title": "Numbers (Números)",
+      "desc": "Números são digitados crus, sem aspas. Se colocar aspas, viram strings. Para decimais, usa-se ponto `.`, não vírgula."
+    },
+    "boolean": {
+      "title": "Booleans (Verdadeiro/Falso)",
+      "desc": "Valores lógicos `true` ou `false` também são escritos sem aspas, tudo minúsculo."
+    },
+    "comma": {
+      "title": "Vírgulas (Separadores)",
+      "desc": "Itens são separados por vírgula. Erro mais mortal para iniciantes: colocar vírgula no último item. {{JSON}} estrito não permite vírgula pendurada (trailing comma)."
+    },
+    "hint": "Clique nas partes do JSON para entender a anatomia:",
+    "demoProduct": "Produto Demo"
+  },
+  "log": {
+    "desc": "Quando a API te devolve um terrível {{500 Internal Server Error}}, ela muitas vezes manda um \"ID de Incidente\" (ex: `req-9f8a2`). Este é o {{Correlation ID}}.",
+    "desc2": "O suporte técnico pega essa string única e pesquisa no sistema de {{Log}}. Com isso, eles veem exatamente a trilha que a sua requisição fez no servidor até o momento da explosão (Stack Trace), sem precisar ler logs de milhares de outros usuários simultâneos.",
+    "title": "O Segredo do Support: Correlation ID"
+  },
+  "ri": {
+    "method": "Se estourar um erro {{405 Method Not Allowed}}, foi aqui que você errou. Tente trocar de POST para GET ou PUT.",
+    "path": "Erros de digitação aqui geram {{404 Not Found}}. A rota inteira `/api/v1/users` precisa bater com a documentação da {{API}}.",
+    "query": "Variáveis anexadas na URL para filtrar resultados. Um erro aqui pode trazer dados não desejados ou gerar um {{400 Bad Request}}.",
+    "headers": "Metadados logísticos. Se o `Authorization` estiver ausente ou inválido, gera {{401 Unauthorized}}. Se faltar `Content-Type`, gera {{415 Unsupported Media Type}}.",
+    "body": "A carta real em formato {{JSON}}. Um parêntese ou aspa sobrando quebra o json e gera {{400 Bad Request}}. Valores inválidos (ex: saldo = -100) geram {{422 Unprocessable Entity}}.",
+    "analyzing": "Analisando",
+    "hint": "Passe o mouse no código para inspecionar"
+  },
+  "sel": {
+    "no_token": {
+      "label": "Sem Token",
+      "desc": "A porta nem abre. Como não há {{Header}} `Authorization`, o {{Servidor}} imediatamente recusa o acesso anônimo ao {{Endpoint protegido}}."
+    },
+    "invalid": {
+      "label": "Token Inválido",
+      "desc": "A porta é batida na sua cara. O {{Servidor}} notou que o {{Token}} foi forjado, expirou ou não possui a assinatura criptográfica original do {{JWT}}."
+    },
+    "valid": {
+      "label": "Token Válido (Sucesso)",
+      "desc": "Acesso VIP! O {{Servidor}} verificou a assinatura, confirmou quem é você e te entregou a {{Response}} com os dados sigilosos solicitados."
+    },
+    "forbidden": {
+      "label": "Token Válido (Sem Permissão)",
+      "desc": "O segurança sabe que você é um morador do prédio ({{Autenticação}} 200 OK), mas você tentou abrir a porta da casa de máquinas do elevador ({{Autorização}} falhou)."
+    }
+  },
+  "diag": {
+    "400": {
+      "scenario": "Enviei JSON inválido.",
+      "cause": "O servidor não conseguiu fazer o parse do seu {{Body}} porque você esqueceu uma aspa ou enviou um campo tipo int como string.",
+      "action": "Frontend: Verifique o console.log() do {{Payload}} antes de enviar."
+    },
+    "401": {
+      "scenario": "Esqueci o token.",
+      "cause": "Falta de {{Autenticação}}. O {{Header}} `Authorization` não foi enviado, ou o {{Token}} está expirado.",
+      "action": "Frontend: Redirecione o usuário para a tela de Login."
+    },
+    "403": {
+      "scenario": "Tenho token, mas sem permissão.",
+      "cause": "Problema de {{Autorização}}. Você provou quem é (passou do 401), mas tentou deletar um arquivo que só um Admin pode apagar.",
+      "action": "Frontend: Mostre uma mensagem \"Acesso Negado\". Backend: Verifique regras de roles."
+    },
+    "404": {
+      "scenario": "A rota ou recurso não existe.",
+      "cause": "O {{Servidor}} está no ar (não é erro 500!), mas o {{Endpoint}} que você digitou `/usuariox` não existe ou o ID não foi encontrado no banco.",
+      "action": "Frontend: Verifique a URL digitada na requisição HTTP."
+    },
+    "405": {
+      "scenario": "Usei POST onde só aceita GET.",
+      "cause": "A rota `/configuracoes` existe, mas você usou o método errado.",
+      "action": "Frontend: Troque o Método na sua chamada Axios/Fetch."
+    },
+    "409": {
+      "scenario": "Tentei criar algo duplicado.",
+      "cause": "O {{Request}} estava certo, mas feriu uma restrição única do banco de dados (ex: e-mail já cadastrado).",
+      "action": "Frontend: Mostre \"Este e-mail já está em uso\"."
+    },
+    "422": {
+      "scenario": "JSON perfeito, falhou na regra.",
+      "cause": "A sintaxe estava certa (não é 400), mas você enviou \"senha\": \"12\" e a regra exige 8 caracteres.",
+      "action": "Frontend: Leia a {{Response}} para saber qual campo reprovou na validação de negócio e marque o input de vermelho."
+    },
+    "500": {
+      "scenario": "O servidor quebrou.",
+      "cause": "Ocorreu um NullPointerException, falha de banco de dados, ou timeout no Backend.",
+      "action": "Backend: Corra para ler os logs do servidor. Frontend: Exiba \"Tente novamente mais tarde\"."
+    },
+    "causeLabel": "Causa Provável",
+    "whoLabel": "Quem resolve?"
+  },
+  "verbs": {
+    "get": {
+      "p1": "Busca dados do servidor",
+      "p2": "Normalmente não possui body",
+      "p3": "Status comum: 200 OK"
+    },
+    "post": {
+      "p1": "Cria um novo recurso",
+      "p2": "Geralmente envia dados no body",
+      "p3": "Status comum: 201 Created"
+    },
+    "put": {
+      "p1": "Substitui o recurso inteiro",
+      "p2": "Operação idempotente",
+      "p3": "Status comum: 200 ou 204"
+    },
+    "patch": {
+      "p1": "Altera apenas parte do recurso",
+      "p2": "Pode ou não ser idempotente",
+      "p3": "Status comum: 200 ou 204"
+    },
+    "delete": {
+      "p1": "Remove um recurso existente",
+      "p2": "Operação idempotente",
+      "p3": "Status comum: 204 No Content"
+    },
+    "options": {
+      "p1": "Consulta capacidades/CORS",
+      "p2": "Usado automaticamente pelo navegador",
+      "p3": "Status comum: 200 ou 204"
+    }
+  },
+  "who": {
+    "client": "4xx: Erro do Cliente",
+    "clientTitle": "Você enviou algo errado",
+    "clientDesc": "O {{Servidor}} está funcionando perfeitamente, mas se recusou a processar o seu {{Request}}. A culpa é da aplicação que disparou a chamada. Pode ser falta de {{Autenticação}}, um {{Endpoint}} digitado errado, ou um {{JSON}} quebrado.",
+    "clientAction": "O desenvolvedor do Frontend (ou app) deve investigar o {{Payload}} enviado.",
+    "server": "5xx: Erro do Servidor",
+    "serverTitle": "O Backend quebrou",
+    "serverDesc": "O seu {{Request}} estava impecável. O problema ocorreu internamente no {{Servidor}}. Pode ser um bug não tratado, banco de dados fora do ar, ou timeout de processamento.",
+    "serverAction": "O desenvolvedor do Backend deve verificar os logs da aplicação. O {{Cliente}} só pode tentar novamente mais tarde.",
+    "actionLabel": "Ação:"
+  },
+  "common": {
+    "loading": "Carregando...",
+    "loadingNext": "Carregando a próxima experiência..."
+  },
+  "errors": {
+    "invalidCredentials": "E-mail ou senha incorretos.",
+    "emailInUse": "Este e-mail já tem uma conta. Entre ou recupere sua senha.",
+    "wrongPassword": "A senha atual está incorreta.",
+    "invalidLink": "O link é inválido ou expirou. Peça um novo.",
+    "rateLimited": "Muitas tentativas seguidas. Aguarde um minuto e tente de novo.",
+    "checkFields": "Confira os dados informados.",
+    "generic": "Não foi possível concluir. Tente novamente."
+  },
+  "difficulty": {
+    "BEGINNER": "iniciante",
+    "INTERMEDIATE": "intermediário",
+    "ADVANCED": "avançado"
+  },
+  "feedback": {
+    "success": "Sucesso!",
+    "failure": "Algo deu errado...",
+    "xpEarned": "+{{xp}} XP Ganho!",
+    "whatWasCorrect": "O que você acertou:",
+    "whatWasWrong": "O que precisa melhorar:",
+    "tip": "Dica Didática:",
+    "idealAnswer": "Resposta Ideal:"
+  },
+  "flowControls": {
+    "play": "Reproduzir",
+    "pause": "Pausar",
+    "back": "Voltar",
+    "next": "Avançar",
+    "restart": "Reiniciar"
+  },
+  "glossary": {
+    "importance": "Por que importa?"
   }
 }

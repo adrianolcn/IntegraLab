@@ -22,15 +22,15 @@ export default function AuthVsAuthorizationBlock({ glossaryJson }: AuthVsAuthori
             {t('avsa.authn.label', '1. Autenticação')}
           </div>
           <h3 className="text-2xl font-black text-blue-900 dark:text-blue-100 mb-2">
-            Quem é você?
+            {t('avsa.authn.question')}
           </h3>
           <p className="text-blue-800 dark:text-blue-200/80 leading-relaxed mb-6 h-20 text-sm">
             <ConceptText text={t('avsa.authn.desc', 'É o processo de comprovar a sua identidade. Ocorre quando você faz Login e recebe o seu {{Token}}.')} glossaryJson={glossaryJson} />
           </p>
           <div className="bg-white/60 dark:bg-black/20 rounded p-4 border border-blue-100 dark:border-blue-800/30">
-            <div className="text-xs uppercase font-bold text-blue-500/80 mb-2">Exemplo no mundo real</div>
+            <div className="text-xs uppercase font-bold text-blue-500/80 mb-2">{t('avsa.realWorld')}</div>
             <div className="text-sm font-medium text-blue-900 dark:text-blue-100">
-              Mostrar sua identidade (RG) ou crachá na portaria do prédio.
+              {t('avsa.authn.example')}
             </div>
           </div>
         </div>
@@ -48,15 +48,15 @@ export default function AuthVsAuthorizationBlock({ glossaryJson }: AuthVsAuthori
             {t('avsa.authz.label', '2. Autorização')}
           </div>
           <h3 className="text-2xl font-black text-purple-900 dark:text-purple-100 mb-2">
-            O que pode fazer?
+            {t('avsa.authz.question')}
           </h3>
           <p className="text-purple-800 dark:text-purple-200/80 leading-relaxed mb-6 h-20 text-sm">
             <ConceptText text={t('avsa.authz.desc', 'É o processo de verificar se você tem permissão (roles) para acessar aquele recurso específico.')} glossaryJson={glossaryJson} />
           </p>
           <div className="bg-white/60 dark:bg-black/20 rounded p-4 border border-purple-100 dark:border-purple-800/30">
-            <div className="text-xs uppercase font-bold text-purple-500/80 mb-2">Exemplo no mundo real</div>
+            <div className="text-xs uppercase font-bold text-purple-500/80 mb-2">{t('avsa.realWorld')}</div>
             <div className="text-sm font-medium text-purple-900 dark:text-purple-100">
-              Você já entrou no prédio (autenticado), mas o seu crachá não abre a porta do cofre da gerência (não autorizado).
+              {t('avsa.authz.example')}
             </div>
           </div>
         </div>

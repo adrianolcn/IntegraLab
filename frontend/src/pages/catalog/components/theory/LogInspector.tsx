@@ -48,7 +48,7 @@ export default function LogInspector({ glossaryJson }: LogInspectorProps) {
           </svg>
         </div>
         <div>
-          <h4 className="text-indigo-900 dark:text-indigo-200 font-bold mb-2">O Segredo do Support: Correlation ID</h4>
+          <h4 className="text-indigo-900 dark:text-indigo-200 font-bold mb-2">{t('log.title')}</h4>
           <p className="text-sm text-indigo-800/90 dark:text-indigo-300/90 leading-relaxed mb-4">
             <ConceptText text={t('log.desc', 'Quando a API te devolve um terrível {{500 Internal Server Error}}, ela muitas vezes manda um "ID de Incidente" (ex: `req-9f8a2`). Este é o {{Correlation ID}}.')} glossaryJson={glossaryJson} />
           </p>

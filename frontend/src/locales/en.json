@@ -170,8 +170,10 @@
     "available": "Available",
     "module_number": "Module {{number}}",
     "step_count": "{{completed}} of {{total}} steps completed",
-    "lessons": "lessons",
-    "missions": "missions",
+    "lessons_one": "lesson",
+    "lessons_other": "lessons",
+    "missions_one": "mission",
+    "missions_other": "missions",
     "module_progress": "Module progress",
     "review_module": "Review module",
     "continue_module": "Continue module",
@@ -244,13 +246,92 @@
     "start": "Start Track",
     "module": "Module",
     "pending_req": "Pending requirement",
-    "theory_only_module": "This module already has theory available. Study the lesson to build your foundation before the upcoming missions."
+    "theory_only_module": "This module already has theory available. Study the lesson to build your foundation before the upcoming missions.",
+    "not_found": "Track not found.",
+    "empty_missions": "No missions in this module yet.",
+    "missionsLabel": "Missions"
   },
   "status": {
     "available": "Available",
     "locked": "Locked",
     "coming_soon": "Coming soon",
-    "completed": "Completed"
+    "completed": "Completed",
+    "error_msg": "The backend is not reachable right now. Try again in a moment.",
+    "title": "System status",
+    "subtitle": "Connectivity check with the API.",
+    "verifying": "Checking connectivity...",
+    "fail_title": "Connection failed",
+    "success_title": "Systems operational",
+    "success_msg": "The backend replied successfully.",
+    "payload": "Received payload (/api/health)",
+    "2xx": {
+      "desc": "Success"
+    },
+    "3xx": {
+      "desc": "Redirection"
+    },
+    "4xx": {
+      "desc": "Client Error"
+    },
+    "5xx": {
+      "desc": "Server Error"
+    },
+    "200": {
+      "meaning": "Successful request.",
+      "when": "Used mainly in {{GET}} requests to return data and in {{PUT}}/{{PATCH}} when updating records."
+    },
+    "201": {
+      "meaning": "Resource created successfully.",
+      "when": "The correct, semantic response to a successful {{POST}}."
+    },
+    "204": {
+      "meaning": "Success, but with no response body.",
+      "when": "The gold standard for a successful {{DELETE}}. The action happened, but there is no {{JSON}} to return in the {{Body}}."
+    },
+    "301": {
+      "meaning": "The old URL no longer exists.",
+      "when": "The API tells the {{Client}} that the {{Endpoint}} has moved permanently and the browser should update its bookmarks."
+    },
+    "302": {
+      "meaning": "Temporary redirect.",
+      "when": "Useful for sending users who are not logged in to the login screen."
+    },
+    "400": {
+      "meaning": "Generic syntax or structure error.",
+      "when": "The {{Client}} sent broken {{JSON}}, forgot quotes, or left out a basic structural field."
+    },
+    "401": {
+      "meaning": "Missing authentication.",
+      "when": "The {{Client}} tried to access a private route but did not send the {{Token}} in the {{Header}}, or the token expired."
+    },
+    "403": {
+      "meaning": "No permission (already authenticated).",
+      "when": "The server recognizes who you are (you have a {{Token}}), but you are a regular user trying to delete the database (an admin action)."
+    },
+    "404": {
+      "meaning": "The resource or route does not exist.",
+      "when": "You looked for the user with ID 9999 and it does not exist. NOTE: 404 does not mean the {{Server}} is down, only that it did not find that data."
+    },
+    "405": {
+      "meaning": "Wrong method for the route.",
+      "when": "The `/users` route only accepts {{GET}}, and you sent a {{POST}}."
+    },
+    "409": {
+      "meaning": "State conflict.",
+      "when": "Trying to create a user with an email that is already registered in the system."
+    },
+    "422": {
+      "meaning": "Business rule violated.",
+      "when": "The {{JSON}} is structurally perfect (it is not a 400), but a value breaks the rule (e.g. transferring $50 from an account with a balance of 0)."
+    },
+    "500": {
+      "meaning": "Generic failure in the code or database.",
+      "when": "The backend tried to access a null variable or the database went down. The {{Client}} cannot fix it, only wait."
+    },
+    "labels": {
+      "meaning": "Meaning",
+      "when": "When does it happen?"
+    }
   },
   "actions": {
     "continue": "Continue",
@@ -287,7 +368,9 @@
     "request_json_placeholder": "{\n  \"method\": \"POST\",\n  \"path\": \"/products\",\n  \"headers\": { \"Content-Type\": \"application/json\" },\n  \"body\": { \"name\": \"Demo Product\" }\n}",
     "input_cmd": "Terminal Command / Mission Answer:",
     "processing": "Processing...",
-    "submit_btn": "Submit Request"
+    "submit_btn": "Submit Request",
+    "locked_desc": "Complete the previous mission to unlock this step.",
+    "study_theory_hint": "Study this module's theory to better understand what you will practice."
   },
   "flow": {
     "run": "Run flow",
@@ -310,7 +393,73 @@
     "statusCode": "Status Code",
     "noPayload": "No payload",
     "noResponse": "No response",
-    "finished": "Flow finished"
+    "finished": "Flow finished",
+    "importanceClient": "This is where the user's intent becomes a technical action. If the starting point is wrong, everything that follows is misaligned.",
+    "importanceRequest": "The method, headers and body defined here change how the API behaves. This step often explains why a scenario worked or failed early.",
+    "importanceEndpoint": "The endpoint is the address of the conversation. If the path is wrong, the request never reaches the logic you want to test.",
+    "importanceApi": "The API is the front door: it receives, validates, authenticates and chooses who continues the processing.",
+    "importanceService": "The business rule is where the mission really decides what happens to the request. Validations, permissions and response decisions appear here.",
+    "importanceDatabase": "When there is a database, this step shows that the final response depends on the real state of the data, not only on the shape of the request.",
+    "importanceResponseError": "The response shows exactly where things broke. The status code and the payload tell the story of the error, so you do not have to guess.",
+    "importanceResponseSuccess": "The response is the final result of the processing, in a technical package the client can read.",
+    "importanceUi": "The interface is where the technical result gains meaning for the user: success, error, blocked access or no data.",
+    "importanceDefault": "This step explains how the request moves forward until it becomes a visible result.",
+    "effectBeforeStart": "Before it starts, the simulation shows the full route so you can see the path the request will take.",
+    "effectErrorPrefix": "In this scenario, the main effect appears here:",
+    "effectErrorGeneric": "In this scenario, the journey changes before the end because the API rejects or stops the request at this stage.",
+    "effectSuccessEnd": "In this scenario, the journey is complete and you can already see the final effect of the call.",
+    "effectSuccessProgress": "In this scenario, this step prepares the next transition without interrupting the request.",
+    "clientNode": "Your computer",
+    "apiNode": "API",
+    "serviceNode": "Service / rule",
+    "databaseNode": "Database",
+    "uiErrorNode": "Error shown in the interface",
+    "uiNode": "Result in the interface",
+    "client": "Client",
+    "requestOrigin": "Where the request starts",
+    "clientDescription": "The user starts the action and opens the HTTP conversation.",
+    "outgoingRequest": "The package leaves the client",
+    "requestDescription": "Method, path, headers and body form the request that will travel through the architecture.",
+    "endpointSubtitle": "The address being called",
+    "endpointDescription": "The request reaches a specific route and asks to enter through that path.",
+    "api": "API",
+    "apiSubtitle": "Entry layer",
+    "apiDescription": "The API receives the request, interprets it and forwards it to the right layer.",
+    "service": "Service",
+    "serviceSubtitle": "Business rule",
+    "serviceDescription": "The logic decides what to do with the call and which response makes sense.",
+    "database": "Database",
+    "databaseSubtitle": "Query or storage",
+    "databaseDescription": "When needed, the mission reads or writes data to complete the response.",
+    "responseSubtitle": "Technical result",
+    "responseDescription": "The server builds the status code and the payload that go back to the client.",
+    "result": "Interface",
+    "resultError": "You see the error",
+    "resultSuccess": "You see the result",
+    "uiDescription": "The interface turns the technical result into something the user can understand.",
+    "guidedMissionSimulation": "Guided mission simulation",
+    "didacticSummary": "Follow the HTTP call as a guided journey, one step at a time.",
+    "statusExpected": "Expected status",
+    "currentStage": "Current stage",
+    "readyToStart": "Ready to start",
+    "currentScenario": "Scenario progress",
+    "stepThroughJourney": "Walk through the journey",
+    "stepThroughJourneyDescription": "Use the controls to move through the request's story, or click a point in the architecture to jump straight to it.",
+    "architectureRoute": "Architecture route",
+    "architectureRouteDescription": "This column shows the conceptual path of the request, from its origin to the final result.",
+    "now": "Now",
+    "finalState": "Final state",
+    "whatHappensNow": "What happens here",
+    "whyThisMatters": "Why this matters",
+    "scenarioImpact": "Effect of the current scenario",
+    "requestPreview": "Related request",
+    "responsePreview": "Related response",
+    "liveNarration": "Step narration",
+    "executionMoments": "Execution steps",
+    "executionMomentsDescription": "Each step below is a real technical moment of the mission and helps you locate the failure or the success precisely.",
+    "readyToTravel": "Ready to follow the request",
+    "startHint": "Start the simulation to follow the request's route, with focus on the active step and on what each transition teaches.",
+    "narrationFallback": "The request goes through each layer until the response returns to the interface."
   },
   "interactiveFlow": {
     "kicker": "Guided flow",
@@ -494,7 +643,9 @@
         "desc": "The {{Response}} {{Body}} delivers data, messages, or error details. It is the material the {{Interface}} will interpret.",
         "debug": "Ignoring the response body means throwing away the explanation the API just gave you."
       }
-    }
+    },
+    "requestActor": "Client",
+    "responseActor": "Server"
   },
   "rrExamples": {
     "kicker": "Classic scenes",
@@ -591,27 +742,37 @@
     "status": "Status",
     "networkError": "Network Error",
     "checkConnection": "Please check if the backend is running at {url}",
-    "noResponseYet": "Send a request to see the response here"
+    "noResponseYet": "Send a request to see the response here",
+    "responseTitle": "Response",
+    "invalidJsonLog": "The body could not be read as JSON.",
+    "invalidJsonHint": "Check the quotes, commas and braces in your JSON.",
+    "networkLog": "The simulation did not respond."
   },
   "lab": {
     "chooseScenarioTitle": "Choose a scenario",
     "chooseScenarioDescription": "Test how headers and authentication change the API response.",
     "perfect": {
       "label": "Perfect Request",
-      "short": "Headers and body are correct."
+      "short": "Headers and body are correct.",
+      "exp": "The {{Server}} read the `Content-Type` {{Header}}, saw that it was {{JSON}}, prepared the right parser, read the {{Body}} and saved the data. All good!"
     },
     "no_content_type": {
       "label": "Missing Content-Type",
-      "short": "A body is sent without declaring its format."
+      "short": "A body is sent without declaring its format.",
+      "exp": "Even though the {{Body}} is valid {{JSON}}, the API does not have to guess. The {{415 Unsupported Media Type}} error means the {{Server}} refused to process the unknown format."
     },
     "wrong_content_type": {
       "label": "Wrong Content-Type",
-      "short": "The header says one thing, the body sends another."
+      "short": "The header says one thing, the body sends another.",
+      "exp": "You promised XML in the {{Header}}, but sent {{JSON}} in the {{Body}}. The {{Server}}'s XML parser failed on the braces and returned a {{400 Bad Request}}."
     },
     "no_auth": {
       "label": "Missing Authorization",
-      "short": "Protected endpoint without a token."
-    }
+      "short": "Protected endpoint without a token.",
+      "exp": "You did not send the {{Bearer Token}} in the `Authorization` {{Header}}. The API blocked the {{Request}} before even looking at the {{Body}}."
+    },
+    "clientRequest": "Client request",
+    "serverResult": "Server result"
   },
   "lesson": {
     "studyConcept": "Study concept",
@@ -651,5 +812,454 @@
     "theoryBadge": "Theory",
     "minRead": "min read",
     "lessonContext": "Relation to this lesson"
+  },
+  "aec": {
+    "401": {
+      "desc": "The {{Server}} does not know who you are. This is an {{Authentication}} failure.",
+      "c1": "You did not send the `Authorization` {{Header}}.",
+      "c2": "You sent it, but forgot the word `Bearer`.",
+      "c3": "Your {{Token}} has expired."
+    },
+    "403": {
+      "desc": "The {{Server}} knows who you are, but refuses your access. This is an {{Authorization (permissions)}} failure.",
+      "c1": "You sent a perfectly valid {{Bearer Token}}.",
+      "c2": "But your account has the \"Student\" role and the route requires \"Admin\".",
+      "c3": "You tried to delete a photo that belongs to another user."
+    },
+    "meaning": "What does it mean?",
+    "causes": "Common causes"
+  },
+  "authflow": {
+    "s1": {
+      "title": "Credentials",
+      "desc": "The {{Client}} sends login and password in the {{Body}} of a {{POST}}."
+    },
+    "s2": {
+      "title": "Validation",
+      "desc": "The {{Server}} checks the {{Credentials}} in the database."
+    },
+    "s3": {
+      "title": "Token issued",
+      "desc": "Approved! The {{Server}} returns a {{Token}} (e.g. {{JWT}}) in the {{Response}}."
+    },
+    "s4": {
+      "title": "Storage",
+      "desc": "The {{Client}} keeps the {{Token}} temporarily (in memory or in a local cache)."
+    },
+    "s5": {
+      "title": "Protected endpoint",
+      "desc": "The {{Client}} wants to access a restricted route, such as `/my-orders`."
+    },
+    "s6": {
+      "title": "The Authorization header",
+      "desc": "This is the key step: the {{Client}} puts the {{Token}} in the `Authorization` {{Header}}, using the `Bearer` prefix."
+    },
+    "s7": {
+      "title": "Token validation",
+      "desc": "The {{Server}} inspects the {{Header}}, validates the {{Token}}'s cryptographic signature and its expiration date."
+    },
+    "s8": {
+      "title": "Access granted",
+      "desc": "Identity confirmed. The {{Server}} sends the data ({{Response}} 200) or denies access ({{401 Unauthorized}} / {{403 Forbidden}})."
+    },
+    "client": "Client",
+    "server": "Server"
+  },
+  "avsa": {
+    "authn": {
+      "label": "1. Authentication",
+      "desc": "The process of proving your identity. It happens when you log in and receive your {{Token}}.",
+      "question": "Who are you?",
+      "example": "Showing your ID card or badge at the building's front desk."
+    },
+    "authz": {
+      "label": "2. Authorization",
+      "desc": "The process of checking whether you have permission (roles) to access that specific resource.",
+      "question": "What can you do?",
+      "example": "You are already inside the building (authenticated), but your badge does not open the management vault (not authorized)."
+    },
+    "realWorld": "Real-world example"
+  },
+  "bearer": {
+    "header": "The key of the HTTP {{Header}} that browsers and servers reserve for carrying {{Credentials}}. Never put the token in the {{Body}} of a GET.",
+    "bearer": "The authentication \"scheme\". The word \"Bearer\" means whoever carries the token. Literally: \"Grant access to the bearer of this token\". The space after the word is required!",
+    "token": "The encoded string issued by the server (often a {{JWT}}). It carries the validity of your current {{Session}}.",
+    "hint": "Hover over or click the parts of the code above."
+  },
+  "chk": {
+    "1": "Does the {{HTTP Method}} you used (GET, POST) match the documentation?",
+    "2": "Was the {{Endpoint}} (full URL and {{Path}}) typed correctly, with no missing letters?",
+    "3": "Are the {{Query Params}} free of formatting errors (`?id=1&name=x`)?",
+    "4": "Are the required {{Headers}} (such as `Accept` or `API-Key`) there?",
+    "5": "Is the {{JSON}} in the {{Body}} syntactically perfect (quotes and braces closed)?",
+    "6": "Does the {{Payload}} make sense for the business rule (e.g. you are not trying to buy -1 products)?",
+    "7": "Was the {{Bearer Token}} attached to the {{Authorization}} header?",
+    "8": "Is the {{Token}} still valid?",
+    "9": "Did you declare the {{Content-Type}} to tell the API you are sending JSON?",
+    "10": "Does the {{Status Code}} point to a {{Client Error}} (4xx) or a {{Server Error}} (5xx)?",
+    "11": "Can you reproduce the error every time you click \"Send\"?",
+    "title": "Investigation checklist"
+  },
+  "debug": {
+    "s1": {
+      "title": "Identify the status code",
+      "desc": "Always start with the {{Status Code}}. It tells you whether the problem is on the client side (4xx) or the server side (5xx)."
+    },
+    "s2": {
+      "title": "Read the response body",
+      "desc": "The {{Response}} usually brings {{JSON}} with the specific error message. Do not ignore what the API is trying to tell you!"
+    },
+    "s3": {
+      "title": "Check the HTTP method",
+      "desc": "Did you send a GET where it should be a POST? That causes a {{405 Method Not Allowed}} error."
+    },
+    "s4": {
+      "title": "Check the endpoint/path",
+      "desc": "Typos in the {{Path}} (e.g. `/usrs` instead of `/users`) return {{404 Not Found}}."
+    },
+    "s5": {
+      "title": "Check the query params",
+      "desc": "Are the search parameters ({{Query Params}}) correct in the URL? E.g. `?page=1&sort=asc`."
+    },
+    "s6": {
+      "title": "Check the headers",
+      "desc": "Is metadata such as {{Content-Type}} present? Forgetting it often causes a {{415 Unsupported Media Type}} error."
+    },
+    "s7": {
+      "title": "Check the body/payload",
+      "desc": "Does the {{JSON}} in your {{Body}} have syntax errors ({{400 Bad Request}}) or break business rules ({{422 Unprocessable Entity}})?"
+    },
+    "s8": {
+      "title": "Check the authorization",
+      "desc": "Was the {{Bearer Token}} sent in the {{Authorization}} {{Header}}? If not, expect a {{401 Unauthorized}}."
+    },
+    "s9": {
+      "title": "Check logs/correlation ID",
+      "desc": "If it is a {{500 Internal Server Error}}, copy the {{Correlation ID}} and look for its trail in the server {{Log}}."
+    },
+    "s10": {
+      "title": "Form a hypothesis",
+      "desc": "Combine the evidence (status + message + logs) and decide which component is failing in your {{Debug}}."
+    },
+    "s11": {
+      "title": "Fix it and test again",
+      "desc": "Change the {{Request}} and send it. If the error changes, you are making progress in your {{Debug}}!"
+    }
+  },
+  "ecommerce": {
+    "get": {
+      "objective": "Lists the catalog of products available for purchase.",
+      "effect": "Changes nothing on the server (idempotent). The user only views the items."
+    },
+    "post": {
+      "objective": "Creates a new order with the items in the cart and completes the purchase.",
+      "effect": "Changes the state of the system and sends a {{Body}} (not idempotent). Clicking twice creates two orders!"
+    },
+    "patch": {
+      "objective": "Changes only one specific piece of the user's profile.",
+      "effect": "Partially updates the record, such as changing the contact phone number in the database."
+    },
+    "objectiveLabel": "Goal",
+    "effectLabel": "Effect",
+    "statusLabel": "Common status"
+  },
+  "err": {
+    "400": {
+      "desc": "The server could not understand the request because of invalid syntax.",
+      "cause": "Broken {{JSON}} (missing quotes/braces) or malformed URL.",
+      "fix": "Copy the {{Payload}} and validate it in an online JSON formatter. Fix the syntax.",
+      "who": "Frontend developer / Integrator",
+      "example": "`{ \"name\": \"Admin\", }` <- Extra comma."
+    },
+    "401": {
+      "desc": "Action denied because there are no valid credentials.",
+      "cause": "Missing `Authorization` {{Header}}, or expired {{Bearer Token}}.",
+      "fix": "Log in again to get a new token, and make sure it is in the right format.",
+      "who": "Frontend developer / User",
+      "example": "`Authorization: abcd` <- The word Bearer is missing."
+    },
+    "403": {
+      "desc": "Access to a specific resource was refused, even though you are authenticated.",
+      "cause": "The {{Token}} is real, but the user has the \"reader\" role and tried to \"delete\".",
+      "fix": "Check whether the user's role in the database allows access to this {{Endpoint}}.",
+      "who": "Support / Access administrator",
+      "example": "`DELETE /users/admin` with a student token."
+    },
+    "404": {
+      "desc": "The requested resource could not be found.",
+      "cause": "The {{Path}} was mistyped, or the ID (e.g. user 999) was deleted.",
+      "fix": "Check the \"Network\" tab. If the {{Endpoint}} is right, the data really does not exist in the database.",
+      "who": "Frontend developer",
+      "example": "`GET /api/v1/usrs` <- Typo."
+    },
+    "405": {
+      "desc": "The server knows the method, but the resource does not support it.",
+      "cause": "The documentation asks for POST, but the code sent a GET.",
+      "fix": "Change the {{HTTP Method}} in your fetch() or Axios call.",
+      "who": "Frontend developer",
+      "example": "`GET /login` instead of `POST /login`."
+    },
+    "409": {
+      "desc": "The request conflicts with the current state of the server.",
+      "cause": "Trying to register an email that already exists in the database.",
+      "fix": "Handle the {{Response}} and show a friendly message: \"This email is already in use\".",
+      "who": "Frontend developer / User",
+      "example": "`POST /users` with an email that is already registered."
+    },
+    "415": {
+      "desc": "The payload format is not supported.",
+      "cause": "You sent {{JSON}}, but did not tell the server through the {{Headers}}.",
+      "fix": "Add `Content-Type: application/json` to the headers of your {{Request}}.",
+      "who": "Frontend developer",
+      "example": "Forgetting the Content-Type header."
+    },
+    "422": {
+      "desc": "Correct syntax, but with a semantic error in the business rule.",
+      "cause": "The {{JSON}} is perfect, but you tried to transfer $500 with a $0 balance.",
+      "fix": "Read the `message` field in the {{Body}} of the {{Response}} to find out which rule you broke.",
+      "who": "Frontend developer",
+      "example": "`{ \"age\": -5 }` <- Age cannot be negative."
+    },
+    "500": {
+      "desc": "The server hit an unexpected condition that prevented it from fulfilling the request.",
+      "cause": "The database went down, a NullPointerException in the backend, or a full disk.",
+      "fix": "Copy the returned {{Correlation ID}} and search for it in the server {{Logs}} (e.g. Datadog/Kibana).",
+      "who": "Backend developer / DevOps",
+      "example": "A variable that should contain text arrived as `null` and the server broke when reading it."
+    },
+    "catalog": "Error catalog",
+    "client": "Client Error",
+    "server": "Server Error",
+    "causeLabel": "Likely cause",
+    "whoLabel": "Who investigates?",
+    "fixLabel": "How to fix it",
+    "exampleLabel": "Practical example"
+  },
+  "hbc": {
+    "header": {
+      "title": "{{Header}} (the envelope)",
+      "desc": "Invisible metadata of the request. It does not carry the main \"message\", but the logistics settings that say how the message should be handled."
+    },
+    "body": {
+      "title": "{{Body}} (the letter)",
+      "desc": "The {{Payload}}. This is where the actual data of the operation travels, such as the complete data of a form filled in by the user."
+    },
+    "stamp": "STAMP"
+  },
+  "anatomy": {
+    "method": {
+      "title": "HTTP method",
+      "desc": "The action verb, such as {{POST}} or {{GET}}. It defines which operation the {{Client}} wants to perform.",
+      "error": "Using the wrong method can cause a {{405 Method Not Allowed}}."
+    },
+    "path": {
+      "title": "Endpoint (path)",
+      "desc": "The address in the URL where the request goes, e.g. `/api/users`. It defines the target resource.",
+      "error": "A wrong path causes the famous {{404 Not Found}} error."
+    },
+    "headers": {
+      "title": "Headers",
+      "desc": "The invisible metadata that goes with the {{Request}}. It is used to send {{Authentication}} data and declare the {{Content-Type}}.",
+      "error": "Forgetting the auth token causes a {{401 Unauthorized}}."
+    },
+    "body": {
+      "title": "Body",
+      "desc": "The main {{Payload}}. This is where larger data (such as a form's {{JSON}}) travels.",
+      "error": "Wrong JSON syntax here causes a {{400 Bad Request}}."
+    },
+    "response": {
+      "title": "Response",
+      "desc": "What the server sends back. It includes a {{Status Code}} (e.g. 201 Created) and often its own body with the result of the action.",
+      "error": "Not checking the status code and assuming everything worked is the biggest mistake of beginner frontend developers."
+    },
+    "hint": "Click the parts of the code to understand them:",
+    "serverProcess": "Server processing...",
+    "hintSelect": "Select a part of the code to see its detailed explanation.",
+    "what": "What is it?",
+    "commonMistake": "Common mistake"
+  },
+  "json": {
+    "braces": {
+      "title": "Braces and structure",
+      "desc": "{{JSON}} usually starts and ends with braces `{}`. That indicates an object. If it starts with `[]`, it is an array (a list)."
+    },
+    "key": {
+      "title": "Keys",
+      "desc": "In {{JSON}}, a property name must ALWAYS be in **double quotes**. Single quotes break the parsing and cause a {{400 Bad Request}}."
+    },
+    "string": {
+      "title": "Strings (text)",
+      "desc": "Text values must also be in double quotes."
+    },
+    "number": {
+      "title": "Numbers",
+      "desc": "Numbers are written as they are, without quotes. With quotes, they become strings. For decimals, use a dot `.`, not a comma."
+    },
+    "boolean": {
+      "title": "Booleans (true/false)",
+      "desc": "The logical values `true` and `false` are also written without quotes, all in lowercase."
+    },
+    "comma": {
+      "title": "Commas (separators)",
+      "desc": "Items are separated by commas. The most common beginner mistake is putting a comma after the last item. Strict {{JSON}} does not allow a trailing comma."
+    },
+    "hint": "Click the parts of the JSON to understand its anatomy:",
+    "demoProduct": "Demo Product"
+  },
+  "log": {
+    "desc": "When the API returns a dreaded {{500 Internal Server Error}}, it often sends an \"incident ID\" (e.g. `req-9f8a2`). This is the {{Correlation ID}}.",
+    "desc2": "Technical support takes that unique string and searches for it in the {{Log}} system. This way they see exactly the trail your request left on the server up to the moment it failed (stack trace), without reading the logs of thousands of other simultaneous users.",
+    "title": "The support team's secret: Correlation ID"
+  },
+  "ri": {
+    "method": "If you get a {{405 Method Not Allowed}} error, this is where you went wrong. Try changing from POST to GET or PUT.",
+    "path": "Typos here cause {{404 Not Found}}. The entire `/api/v1/users` route must match the {{API}} documentation.",
+    "query": "Variables attached to the URL to filter results. A mistake here can return unwanted data or cause a {{400 Bad Request}}.",
+    "headers": "Logistics metadata. If `Authorization` is missing or invalid, it causes {{401 Unauthorized}}. If `Content-Type` is missing, it causes {{415 Unsupported Media Type}}.",
+    "body": "The actual letter, in {{JSON}} format. An extra bracket or quote breaks the JSON and causes {{400 Bad Request}}. Invalid values (e.g. balance = -100) cause {{422 Unprocessable Entity}}.",
+    "analyzing": "Inspecting",
+    "hint": "Hover over the code to inspect it"
+  },
+  "sel": {
+    "no_token": {
+      "label": "No token",
+      "desc": "The door does not even open. Since there is no `Authorization` {{Header}}, the {{Server}} immediately refuses anonymous access to the {{Protected endpoint}}."
+    },
+    "invalid": {
+      "label": "Invalid token",
+      "desc": "The door is slammed in your face. The {{Server}} noticed that the {{Token}} was forged, has expired or does not have the original cryptographic signature of the {{JWT}}."
+    },
+    "valid": {
+      "label": "Valid token (success)",
+      "desc": "VIP access! The {{Server}} checked the signature, confirmed who you are and delivered the {{Response}} with the confidential data you asked for."
+    },
+    "forbidden": {
+      "label": "Valid token (no permission)",
+      "desc": "The guard knows you live in the building ({{Authentication}} OK), but you tried to open the door to the elevator machine room ({{Authorization (permissions)}} failed)."
+    }
+  },
+  "diag": {
+    "400": {
+      "scenario": "I sent invalid JSON.",
+      "cause": "The server could not parse your {{Body}} because you forgot a quote or sent an int field as a string.",
+      "action": "Frontend: check the {{Payload}} with console.log() before sending it."
+    },
+    "401": {
+      "scenario": "I forgot the token.",
+      "cause": "Missing {{Authentication}}. The `Authorization` {{Header}} was not sent, or the {{Token}} has expired.",
+      "action": "Frontend: redirect the user to the login screen."
+    },
+    "403": {
+      "scenario": "I have a token, but no permission.",
+      "cause": "An {{Authorization (permissions)}} problem. You proved who you are (you got past the 401), but tried to delete a file that only an admin can delete.",
+      "action": "Frontend: show an \"Access denied\" message. Backend: check the role rules."
+    },
+    "404": {
+      "scenario": "The route or resource does not exist.",
+      "cause": "The {{Server}} is up (this is not a 500!), but the {{Endpoint}} you typed, `/userx`, does not exist or the ID was not found in the database.",
+      "action": "Frontend: check the URL typed in the HTTP request."
+    },
+    "405": {
+      "scenario": "I used POST where only GET is accepted.",
+      "cause": "The `/settings` route exists, but you used the wrong method.",
+      "action": "Frontend: change the method in your Axios/Fetch call."
+    },
+    "409": {
+      "scenario": "I tried to create a duplicate.",
+      "cause": "The {{Request}} was right, but it broke a unique constraint in the database (e.g. email already registered).",
+      "action": "Frontend: show \"This email is already in use\"."
+    },
+    "422": {
+      "scenario": "Perfect JSON, failed the rule.",
+      "cause": "The syntax was right (it is not a 400), but you sent \"password\": \"12\" and the rule requires 8 characters.",
+      "action": "Frontend: read the {{Response}} to find out which field failed the business validation and highlight that input in red."
+    },
+    "500": {
+      "scenario": "The server broke.",
+      "cause": "There was a NullPointerException, a database failure or a timeout in the backend.",
+      "action": "Backend: go straight to the server logs. Frontend: show \"Try again later\"."
+    },
+    "causeLabel": "Likely cause",
+    "whoLabel": "Who fixes it?"
+  },
+  "verbs": {
+    "get": {
+      "p1": "Fetches data from the server",
+      "p2": "Usually has no body",
+      "p3": "Common status: 200 OK"
+    },
+    "post": {
+      "p1": "Creates a new resource",
+      "p2": "Usually sends data in the body",
+      "p3": "Common status: 201 Created"
+    },
+    "put": {
+      "p1": "Replaces the entire resource",
+      "p2": "Idempotent operation",
+      "p3": "Common status: 200 or 204"
+    },
+    "patch": {
+      "p1": "Changes only part of the resource",
+      "p2": "May or may not be idempotent",
+      "p3": "Common status: 200 or 204"
+    },
+    "delete": {
+      "p1": "Removes an existing resource",
+      "p2": "Idempotent operation",
+      "p3": "Common status: 204 No Content"
+    },
+    "options": {
+      "p1": "Queries capabilities/CORS",
+      "p2": "Used automatically by the browser",
+      "p3": "Common status: 200 or 204"
+    }
+  },
+  "who": {
+    "client": "4xx: Client Error",
+    "clientTitle": "You sent something wrong",
+    "clientDesc": "The {{Server}} is working perfectly, but refused to process your {{Request}}. The fault lies with the application that made the call. It may be missing {{Authentication}}, a mistyped {{Endpoint}} or broken {{JSON}}.",
+    "clientAction": "The frontend (or app) developer should investigate the {{Payload}} that was sent.",
+    "server": "5xx: Server Error",
+    "serverTitle": "The backend broke",
+    "serverDesc": "Your {{Request}} was flawless. The problem happened inside the {{Server}}. It may be an unhandled bug, a database that is down or a processing timeout.",
+    "serverAction": "The backend developer should check the application logs. The {{Client}} can only try again later.",
+    "actionLabel": "Action:"
+  },
+  "common": {
+    "loading": "Loading...",
+    "loadingNext": "Loading the next experience..."
+  },
+  "errors": {
+    "invalidCredentials": "Incorrect email or password.",
+    "emailInUse": "This email already has an account. Sign in or recover your password.",
+    "wrongPassword": "The current password is incorrect.",
+    "invalidLink": "The link is invalid or has expired. Request a new one.",
+    "rateLimited": "Too many attempts in a row. Wait a minute and try again.",
+    "checkFields": "Check the information you entered.",
+    "generic": "We could not complete this. Please try again."
+  },
+  "difficulty": {
+    "BEGINNER": "beginner",
+    "INTERMEDIATE": "intermediate",
+    "ADVANCED": "advanced"
+  },
+  "feedback": {
+    "success": "Success!",
+    "failure": "Something went wrong...",
+    "xpEarned": "+{{xp}} XP earned!",
+    "whatWasCorrect": "What you got right:",
+    "whatWasWrong": "What needs work:",
+    "tip": "Learning tip:",
+    "idealAnswer": "Ideal answer:"
+  },
+  "flowControls": {
+    "play": "Play",
+    "pause": "Pause",
+    "back": "Back",
+    "next": "Next",
+    "restart": "Restart"
+  },
+  "glossary": {
+    "importance": "Why does it matter?"
   }
 }

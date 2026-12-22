@@ -105,7 +105,7 @@ export default function TrackDetail() {
                 <div className="flex flex-wrap gap-x-4 gap-y-2 text-xs font-bold text-slate-500 dark:text-slate-400">
                   <span>{t('lesson.theoryBadge', 'Teoria')}: {lessons.filter(l => theoryMap[l.id]?.completedAt).length}/{lessons.length}</span>
                   <span>Quiz: {lessons.filter(l => theoryMap[l.id]?.quizAttemptedAt).length}/{lessons.length}</span>
-                  <span>Missões: {missions.filter(m => accessMap[m.id]?.accessStatus === 'COMPLETED').length}/{missions.length}</span>
+                  <span>{t('tracks.missionsLabel')}: {missions.filter(m => accessMap[m.id]?.accessStatus === 'COMPLETED').length}/{missions.length}</span>
                 </div>
               </div>
             </div>
@@ -147,7 +147,7 @@ export default function TrackDetail() {
                          <p className="text-sm text-textMuted mt-1 line-clamp-2">{mission.description}</p>
                          <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-2 text-xs">
                            <span className={`uppercase font-black ${isLocked ? 'text-slate-400 dark:text-slate-500' : 'text-amber-500 dark:text-amber-400'}`}>{mission.xpReward} XP</span>
-                           <span className={isLocked ? 'text-slate-400 dark:text-slate-600' : 'text-primary-500 dark:text-primary-300'}>{t('dashboard.level', 'Nível')} {mission.difficulty}</span>
+                           <span className={isLocked ? 'text-slate-400 dark:text-slate-600' : 'text-primary-500 dark:text-primary-300'}>{t('dashboard.level', 'Nível')} {t(`difficulty.${mission.difficulty}`, mission.difficulty)}</span>
                            {isLocked && access.lockedReason && (
                              <span className="flex items-center text-red-500 dark:text-red-400">
                                <svg className="w-3 h-3 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>

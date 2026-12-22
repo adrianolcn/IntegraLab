@@ -152,7 +152,7 @@ export default function AuthFlowPlayer({ glossaryJson }: AuthFlowPlayerProps) {
 
         <div className="min-w-0 flex-1">
           <div className="mb-1 text-xs font-bold uppercase tracking-[0.12em] text-indigo-600 dark:text-indigo-400">
-            Passo {step + 1} de {totalSteps}
+            {t('mission.step', 'Passo')} {step + 1} {t('mission.of', 'de')} {totalSteps}
           </div>
           <h3 className="mb-2 text-xl font-black text-textMain break-words">
             {current.title}

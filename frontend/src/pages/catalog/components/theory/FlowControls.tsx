@@ -1,4 +1,4 @@
-
+import { useTranslation } from 'react-i18next';
 
 export interface FlowControlsProps {
   isPlaying: boolean;
@@ -27,14 +27,17 @@ export default function FlowControls({
   onPlayPause,
   onRestart,
   showRestart = false,
-  labels = {
-    play: 'Reproduzir',
-    pause: 'Pausar',
-    back: 'Voltar',
-    next: 'Avançar',
-    restart: 'Reiniciar'
-  }
+  labels: customLabels
 }: FlowControlsProps) {
+  const { t } = useTranslation();
+  const labels = {
+    play: t('flowControls.play'),
+    pause: t('flowControls.pause'),
+    back: t('flowControls.back'),
+    next: t('flowControls.next'),
+    restart: t('flowControls.restart'),
+    ...customLabels
+  };
   const isRestartMode = showRestart && onRestart;
 
   return (

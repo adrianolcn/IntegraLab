@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { api, ApiError } from '../../lib/api';
+import { errorMessage } from '../../lib/errorMessage';
 import { useAuth } from '../../contexts/AuthContext';
 
 export default function AccountAction({ mode }: { mode: 'forgot' | 'reset' | 'verify' | 'change' }) {
@@ -16,12 +17,13 @@ export default function AccountAction({ mode }: { mode: 'forgot' | 'reset' | 've
   const [token] = useState(() => new URLSearchParams(window.location.hash.slice(1)).get('token') || '');
   const [done, setDone] = useState(false);
   const errorText = (error: unknown) => error instanceof ApiError && error.status === 503
-    ? t('account.emailUnavailable') : error instanceof Error ? error.message : t('account.failed');
+    ? t('account.emailUnavailable') : errorMessage(error, t);
 
   async function submit(event: FormEvent) {
-    event.preventDefault(); setPending(true); setError(''); setMessage('');
+    event.preventDefault(); setError(''); setMessage('');
+    if ((mode === 'reset' || mode === 'verify') && !token) { setError(t('account.missingToken')); return; }
+    setPending(true);
     try {
-      if ((mode === 'reset' || mode === 'verify') && !token) throw new Error(t('account.missingToken'));
       await api.accountAction(mode, { email, password, currentPassword, token });
       if (mode === 'change') await logout();
       if (mode === 'reset' || mode === 'verify') window.history.replaceState(null, '', window.location.pathname);
@@ -53,7 +55,7 @@ export default function AccountAction({ mode }: { mode: 'forgot' | 'reset' | 've
         {(mode === 'change' || mode === 'reset') && <label className="block" htmlFor="account-new">{t('account.newPassword')}<input id="account-new" type="password" required minLength={12} maxLength={72} autoComplete="new-password" value={password} onChange={e => setPassword(e.target.value)} className={field} /><span className="mt-2 block text-sm">{t('account.passwordHint')}</span></label>}
         <button disabled={pending} type="submit" className="min-h-11 rounded-lg bg-primary-600 px-5 py-3 font-bold text-white disabled:opacity-50">{t(pending ? 'account.sending' : mode === 'verify' ? 'account.verify' : 'account.submit')}</button>
       </form>}
-      <Link to="/login" className="mt-6 block text-primary-600 underline">{t('nav.login')}</Link>
+      {!user && <Link to="/login" className="mt-6 block text-primary-600 underline">{t('nav.login')}</Link>}
     </section>
   </div>;
 }
