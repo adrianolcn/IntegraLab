@@ -78,7 +78,10 @@
     "next_step_error": "We could not load your next step.",
     "retry": "Try again",
     "all_done": "You have completed every step in this track!",
-    "review_track": "Review track"
+    "review_track": "Review track",
+    "badges_title": "Achievements",
+    "badges_empty": "Complete your first mission to earn an achievement.",
+    "badges_error": "Could not load your achievements."
   },
   "requestia": {
     "title": "Map of Requestia",

@@ -149,6 +149,8 @@ async function mockApi(page: Page, options: {
       body = [];
     } else if (path === `/api/theory-progress/me/lessons/${lesson.id}`) {
       body = progress;
+    } else if (path === '/api/badges/me') {
+      body = [];
     } else if (path === '/api/theory-progress/me') {
       body = options.studied ? [progress] : [];
     } else if (path === `/api/theory-progress/lessons/${lesson.id}/sandbox-used` && method === 'POST') {
@@ -255,6 +257,26 @@ test('student can sign in, follow the recommendation, and submit a mission', asy
 
   await expect(page.getByRole('heading', { name: 'Sucesso!' })).toBeVisible();
   await expect(page.getByText('+60 XP Ganho!')).toBeVisible();
+});
+
+test('dashboard lists earned badges and explains how to earn the first one', async ({ page }) => {
+  await mockApi(page);
+  await signIn(page);
+  const badges = page.getByRole('region', { name: 'Conquistas' });
+  await expect(badges.getByText('Conclua sua primeira missão para ganhar uma conquista.')).toBeVisible();
+
+  await page.route('**/api/badges/me', route => route.fulfill({ json: [
+    { id: 'badge-1', name: 'Primeira Requisição', description: 'Você fez sua primeira requisição com sucesso!', icon: 'sparkles' },
+    { id: 'badge-2', name: 'Conquista futura', description: 'Ícone ainda desconhecido.', icon: 'other' },
+  ] }));
+  await page.reload();
+  await expect(badges.getByRole('listitem')).toHaveCount(2);
+  await expect(badges.getByText('Primeira Requisição')).toBeVisible();
+
+  await page.route('**/api/badges/me', route => route.fulfill({ status: 503, json: {} }));
+  await page.reload();
+  await expect(badges.getByRole('alert')).toHaveText('Não foi possível carregar suas conquistas.');
+  await expect(page.getByRole('link', { name: 'Estudar Teoria' })).toBeVisible();
 });
 
 test('registration fields expose their translated labels', async ({ page }) => {
