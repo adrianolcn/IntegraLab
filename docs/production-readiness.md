@@ -23,7 +23,7 @@ Verifique os checks e o estado de integração de cada PR no GitHub. Branches ou
 - Configure `APP_CORS_ALLOWED_ORIGINS` somente com a origem HTTPS final do frontend.
 - Configure `VITE_API_BASE_URL` no build do frontend com a URL HTTPS final da API; valores Vite são públicos e não podem conter segredos.
 - Para recuperação e verificação de conta, configure SMTP com `SPRING_MAIL_HOST`, `SPRING_MAIL_PORT`, `SPRING_MAIL_USERNAME`, `SPRING_MAIL_PASSWORD` e `SPRING_MAIL_PROPERTIES_MAIL_SMTP_AUTH=true`, além de TLS/STARTTLS conforme o provedor. Configure `APP_MAIL_ENABLED=true`, `APP_MAIL_FROM` com remetente autorizado e `APP_FRONTEND_URL` com a origem HTTPS final. Teste entrega, domínio/remetente, links e expiração antes de habilitar o fluxo para usuários.
-- Não habilite envio de e-mail até que SMTP esteja configurado. Os endpoints informam indisponibilidade quando o serviço está desativado; falhas de envio não devem ser tratadas como sucesso.
+- Não habilite envio de e-mail até que SMTP esteja configurado. Os endpoints informam indisponibilidade quando o serviço está desativado; na verificação de conta, uma falha de envio é informada ao aluno. A recuperação de senha é processada em segundo plano e responde sempre da mesma forma; acompanhe nos logs `Password reset request failed` e `Password reset request discarded` para detectar problemas de SMTP.
 - Configure proxies e encaminhamento de IP conforme a infraestrutura. O limitador de requisições atual é local a cada instância e usa o endereço remoto observado pela aplicação; ele não compartilha quotas entre réplicas.
 
 ## Banco, backup e recuperação

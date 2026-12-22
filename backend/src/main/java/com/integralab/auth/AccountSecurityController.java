@@ -11,14 +11,17 @@ import java.util.Map;
 @RequestMapping("/api")
 public class AccountSecurityController {
     private final AccountSecurityService accounts;
-    public AccountSecurityController(AccountSecurityService accounts) { this.accounts = accounts; }
+    private final PasswordResetRequests passwordResets;
+    public AccountSecurityController(AccountSecurityService accounts, PasswordResetRequests passwordResets) {
+        this.accounts = accounts; this.passwordResets = passwordResets;
+    }
     public record EmailRequest(@NotBlank @Email @Size(max=255) String email) {}
     public record TokenRequest(@NotBlank @Size(max=64) String token) {}
     public record ResetRequest(@NotBlank @Size(max=64) String token, @NotBlank @Size(min=12,max=72) String password) {}
     public record ChangeRequest(@NotBlank String currentPassword, @NotBlank @Size(min=12,max=72) String password) {}
     @PostMapping("/auth/forgot-password")
     public Map<String,String> forgot(@Valid @RequestBody EmailRequest request) {
-        accounts.requestToken(request.email(), "RESET"); return Map.of("message", "If this account exists, an email has been sent");
+        passwordResets.submit(request.email()); return Map.of("message", "If this account exists, an email has been sent");
     }
     @PostMapping("/auth/reset-password")
     public Map<String,String> reset(@Valid @RequestBody ResetRequest request) {
