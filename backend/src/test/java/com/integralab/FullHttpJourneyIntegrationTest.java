@@ -25,6 +25,7 @@ class FullHttpJourneyIntegrationTest extends ApiIntegrationSupport {
         int xp = 0;
         int missionCount = 0;
         int lessonCount = 0;
+        int totalMissions = catalog.stream().mapToInt(m -> missions.findByModuleIdOrderByOrderIndexAsc(m.getId()).size()).sum();
         for (var module : catalog) {
             var moduleLessons = lessons.findByModuleIdOrderByOrderIndexAsc(module.getId());
             var moduleMissions = missions.findByModuleIdOrderByOrderIndexAsc(module.getId());
@@ -85,6 +86,11 @@ class FullHttpJourneyIntegrationTest extends ApiIntegrationSupport {
                 assertEquals(0, postJson(path + "/attempts", student.authorization(), Map.of("answer", answer)).path("xpEarned").asInt());
                 assertEquals("COMPLETED", getJson(path + "/access", student.authorization()).path("accessStatus").asText());
                 missionCount++;
+                boolean trackBadge = false;
+                for (var badge : getJson("/api/badges/me", student.authorization())) {
+                    trackBadge |= badge.path("conditionType").asText().equals("TRACK_1_COMPLETED");
+                }
+                assertEquals(missionCount == totalMissions, trackBadge, mission.getSlug());
             }
         }
         var progress = getJson("/api/progress/me", student.authorization());
@@ -92,7 +98,9 @@ class FullHttpJourneyIntegrationTest extends ApiIntegrationSupport {
         assertEquals(missionCount, progress.path("completedMissions").asInt());
         assertEquals(xp, getJson("/api/me", student.authorization()).path("totalXp").asInt());
         assertEquals(lessonCount, getJson("/api/theory-progress/me", student.authorization()).size());
-        assertEquals(3, getJson("/api/badges/me", student.authorization()).size());
+        var badges = new HashSet<String>();
+        getJson("/api/badges/me", student.authorization()).forEach(badge -> badges.add(badge.path("conditionType").asText()));
+        assertEquals(Set.of("FIRST_MISSION_COMPLETED", "MISSION_400_COMPLETED", "MISSION_401_COMPLETED", "TRACK_1_COMPLETED"), badges);
         assertEquals(0, getJson("/api/theory-progress/me", student().authorization()).size());
     }
 }
