@@ -29,13 +29,16 @@ public class SandboxHttpService {
         logs.add("Método " + method + " identificado.");
         logs.add("Rota " + path + " encontrada.");
 
+        // The query string does not take part in route selection.
+        path = path.replaceFirst("\\?.*$", "");
+
         // Rule 1, 2, 3: GET /products
         if (path.equals("/products") && method.equals("GET")) {
             return buildProductsListResponse(logs, hints);
         } else if (path.matches("/products/\\d+") && method.equals("GET")) {
-            String idStr = path.substring("/products/".length());
-            int id = Integer.parseInt(idStr);
-            if (id == 1) {
+            // Kept as text: the id is typed by the student and may not fit in an int.
+            String id = path.substring("/products/".length()).replaceFirst("^0+(?=\\d)", "");
+            if (id.equals("1")) {
                 return buildProductDetailResponse(logs, hints);
             } else {
                 return buildErrorResponse(404, "Not Found", "Produto com ID " + id + " não existe na base de dados simulada.", logs, hints, "PRODUCT_NOT_FOUND");
@@ -64,8 +67,8 @@ public class SandboxHttpService {
             }
             return buildProductCreatedResponse(mapBody, logs, hints);
         }
-        // Method not allowed on /products
-        else if (path.startsWith("/products")) {
+        // Method not allowed on the existing /products routes
+        else if (path.equals("/products") || path.matches("/products/\\d+")) {
             hints.add("Verifique qual método HTTP é suportado nesta rota.");
             return buildErrorResponse(405, "Method Not Allowed", "Método " + method + " não suportado nesta rota.", logs, hints, "METHOD_NOT_ALLOWED");
         }
@@ -83,7 +86,7 @@ public class SandboxHttpService {
             }
             return buildSecureSuccessResponse(logs, hints);
         }
-        else if (path.startsWith("/secure")) {
+        else if (path.equals("/secure")) {
             return buildErrorResponse(405, "Method Not Allowed", "Método " + method + " não suportado nesta rota.", logs, hints, "METHOD_NOT_ALLOWED");
         }
         // Rule 11: /unknown
