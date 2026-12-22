@@ -25,7 +25,7 @@ public class AccountSecurityService {
     @Transactional
     public void requestToken(String email, String purpose) {
         mail.requireAvailable();
-        users.findByEmail(email).ifPresent(found -> {
+        users.findByTypedEmail(email).ifPresent(found -> {
             User user = lock(found.getId());
             if (purpose.equals("VERIFY") && user.isEmailVerified()) return;
             jdbc.update("delete from account_tokens where expires_at < current_timestamp or (user_id = ? and purpose = ?)", user.getId(), purpose);
