@@ -20,7 +20,7 @@ test('student progress survives a real registration, lesson, quiz, sandbox, miss
   expect(lessonResponse.ok()).toBeTruthy();
   const lesson = await lessonResponse.json();
   expect(lesson.relatedMissionSlug).toBe(missionSlug);
-  const quiz: { question: string; options: string[]; correctIndex: number }[] = JSON.parse(lesson.miniQuiz);
+  const quiz: { question: string; options: string[] }[] = JSON.parse(lesson.miniQuiz);
   expect(quiz.length).toBeGreaterThan(0);
 
   await page.goto('/register');
@@ -39,11 +39,16 @@ test('student progress survives a real registration, lesson, quiz, sandbox, miss
 
   for (const [index, question] of quiz.entries()) {
     const card = page.getByText(question.question, { exact: true }).locator('..');
-    await card.getByRole('button').nth(question.correctIndex).click();
+    const check = await request.post(`${apiURL}/api/lessons/${lesson.id}/quiz/${index}/check`, { data: { answer: 0 } });
+    expect(check.ok()).toBeTruthy();
+    const { correctIndex, explanation } = await check.json();
+    expect(question).not.toHaveProperty('correctIndex');
+    await card.getByRole('button').nth(correctIndex).click();
     const savedQuiz = index === quiz.length - 1
       ? page.waitForResponse(response => response.url().endsWith(`/lessons/${lesson.id}/quiz`))
       : null;
     await card.getByRole('button', { name: 'Verificar resposta' }).click();
+    await expect(card.getByText(explanation, { exact: true })).toBeVisible();
     if (savedQuiz) expect((await savedQuiz).ok()).toBeTruthy();
   }
 

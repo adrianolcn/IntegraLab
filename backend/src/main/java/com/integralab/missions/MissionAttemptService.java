@@ -137,9 +137,9 @@ public class MissionAttemptService {
         AttemptResultResponse response = new AttemptResultResponse();
         response.setCorrect(isCorrect);
         response.setFeedback(attempt.getFeedback());
-        response.setIdealAnswer(mission.getIdealAnswer() != null ? mission.getIdealAnswer() : describeExpected(missionId, expected, language));
-        
+
         if (isCorrect) {
+            response.setIdealAnswer(mission.getIdealAnswer() != null ? mission.getIdealAnswer() : describeExpected(missionId, expected, language));
             response.setWhatWasCorrect(List.of(isEn ? "You found the correct answer." : "Você encontrou a resposta certa."));
             response.setWhatWasWrong(Collections.emptyList());
         } else {
