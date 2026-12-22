@@ -1,5 +1,6 @@
 package com.integralab.theory;
 
+import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -41,6 +42,19 @@ public class TheoryLessonController {
             @RequestHeader(value = "Accept-Language", defaultValue = "pt-BR") String language) {
         try {
             return ResponseEntity.ok(theoryLessonService.getLessonById(id, language));
+        } catch (NoSuchElementException e) {
+            return ResponseEntity.notFound().build();
+        }
+    }
+
+    @PostMapping("/lessons/{id}/quiz/{questionIndex}/check")
+    public ResponseEntity<QuizCheckResponse> checkQuizAnswer(
+            @PathVariable UUID id,
+            @PathVariable int questionIndex,
+            @Valid @RequestBody QuizCheckRequest request,
+            @RequestHeader(value = "Accept-Language", defaultValue = "pt-BR") String language) {
+        try {
+            return ResponseEntity.ok(theoryLessonService.checkQuizAnswer(id, questionIndex, request.answer(), language));
         } catch (NoSuchElementException e) {
             return ResponseEntity.notFound().build();
         }

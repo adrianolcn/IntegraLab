@@ -99,7 +99,6 @@ public class MissionController {
                         opt.getId(),
                         opt.getLabel(),
                         opt.getValue(),
-                        opt.getExplanation(),
                         opt.getOrderIndex());
                 })
                 .toList();
@@ -140,11 +139,11 @@ public class MissionController {
 
         com.integralab.missions.study.CheckpointResultResponse response = new com.integralab.missions.study.CheckpointResultResponse();
         response.setCorrect(isCorrect);
-        response.setIdealAnswer(step.getCheckpointAnswer());
-        response.setConceptReviewed(step.getCheckpointAnswer());
-        
+
         boolean isEn = language != null && language.startsWith("en");
         if (isCorrect) {
+            response.setIdealAnswer(step.getCheckpointAnswer());
+            response.setConceptReviewed(step.getCheckpointAnswer());
             response.setFeedback((isEn ? "Correct. " : "Correto. ") + (step.getExplanation() != null ? step.getExplanation() : (isEn ? "You understood the concept!" : "Você compreendeu o conceito!")));
             response.setNextStepSuggestion(isEn ? "You can proceed to the next step!" : "Pode avançar para o próximo passo!");
         } else {

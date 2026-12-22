@@ -42,12 +42,16 @@ class FullHttpJourneyIntegrationTest extends ApiIntegrationSupport {
                     assertFalse(localized.path("content").asText().isBlank());
                     var quiz = json.readTree(localized.path("miniQuiz").asText());
                     assertTrue(quiz.isArray() && !quiz.isEmpty());
+                    lesson.setLocale(language);
+                    var answerKey = json.readTree(lesson.getMiniQuiz());
+                    assertEquals(answerKey.size(), quiz.size());
                     List<Integer> answers = new ArrayList<>();
-                    quiz.forEach(q -> {
-                        assertFalse(q.path("question").asText().isBlank());
-                        assertTrue(q.path("correctIndex").asInt() < q.path("options").size());
-                        answers.add(q.path("correctIndex").asInt());
-                    });
+                    for (int i = 0; i < quiz.size(); i++) {
+                        assertFalse(quiz.get(i).path("question").asText().isBlank());
+                        assertEquals(Set.of("question", "options"), new HashSet<>(quiz.get(i).propertyNames()));
+                        assertTrue(answerKey.get(i).path("correctIndex").asInt() < quiz.get(i).path("options").size());
+                        answers.add(answerKey.get(i).path("correctIndex").asInt());
+                    }
                     assertTrue(postJson(path + "/quiz", student.authorization(), Map.of("answers", answers)).path("quizPassed").asBoolean());
                 }
                 assertEquals(200, postJson("/api/sandbox/http/request", null, Map.of("method", "GET", "path", "/products", "headers", Map.of())).path("statusCode").asInt());

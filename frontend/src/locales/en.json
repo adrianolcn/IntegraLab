@@ -26,6 +26,7 @@
     "started": "Started",
     "studied": "Studied",
     "quizDone": "Quiz completed",
+    "quizScore": "You got {{score}} of {{total}} questions right.",
     "sandboxUsed": "Sandbox tested",
     "markAsStudied": "Mark as studied",
     "lessonStudied": "Lesson studied",

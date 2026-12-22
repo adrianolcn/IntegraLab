@@ -52,7 +52,6 @@ public class TheoryLessonDto {
         this.keyConceptsDetailed = lesson.getKeyConceptsDetailed();
         this.commonMistakesDetailed = lesson.getCommonMistakesDetailed();
         this.glossary = lesson.getGlossary();
-        this.miniQuiz = lesson.getMiniQuiz();
         this.interactiveContent = lesson.getInteractiveContent();
         this.interactiveFlow = lesson.getInteractiveFlow();
 
@@ -60,6 +59,9 @@ public class TheoryLessonDto {
         this.readingTimeMinutes = lesson.getReadingTimeMinutes();
         this.relatedMissionId = lesson.getRelatedMissionId();
     }
+
+    /** Questions and options only; the answer key stays on the server. */
+    public void setMiniQuiz(String miniQuiz) { this.miniQuiz = miniQuiz; }
 
     // Setters for related mission
     public void setRelatedMissionSlug(String relatedMissionSlug) { this.relatedMissionSlug = relatedMissionSlug; }

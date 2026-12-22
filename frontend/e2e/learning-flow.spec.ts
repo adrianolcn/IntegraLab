@@ -333,8 +333,16 @@ test('quiz sends selected answers and only confirms saving after API success', a
   await mockApi(page);
   await page.route('**/api/lessons/lesson-api', route => route.fulfill({ json: {
     ...lesson,
-    miniQuiz: JSON.stringify([{ question: 'Escolha B', options: ['A', 'B'], correctIndex: 1, explanation: 'B está correta.' }]),
+    miniQuiz: JSON.stringify([{ question: 'Escolha B', options: ['A', 'B'] }]),
   } }));
+  let checks = 0;
+  await page.route('**/api/lessons/lesson-api/quiz/0/check', async route => {
+    expect(route.request().postDataJSON()).toEqual({ answer: 1 });
+    checks++;
+    await route.fulfill(checks === 1
+      ? { status: 503, json: { message: 'Temporarily unavailable' } }
+      : { json: { correct: true, correctIndex: 1, explanation: 'B está correta.' } });
+  });
   let saves = 0;
   await page.route('**/api/theory-progress/lessons/lesson-api/quiz', async route => {
     expect(route.request().postDataJSON()).toEqual({ answers: [1] });
@@ -347,6 +355,11 @@ test('quiz sends selected answers and only confirms saving after API success', a
   await page.getByRole('link', { name: 'Estudar Teoria' }).click();
   await page.getByRole('button', { name: 'B', exact: true }).click();
   await page.getByRole('button', { name: 'Verificar resposta' }).click();
+  await expect(page.getByRole('alert')).toContainText('Erro ao verificar. Tente novamente.');
+  await expect(page.getByText('B está correta.')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Verificar resposta' }).click();
+  await expect(page.getByText('B está correta.')).toBeVisible();
+  await expect(page.getByText('Você acertou 1 de 1 perguntas.')).toBeVisible();
   await expect(page.getByRole('alert')).toContainText('Não foi possível salvar seu progresso.');
   await expect(page.getByText('Progresso salvo', { exact: true })).toHaveCount(0);
   await page.getByRole('button', { name: 'Tentar novamente' }).click();
