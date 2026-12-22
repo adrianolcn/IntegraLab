@@ -2,8 +2,10 @@ import { useState, useEffect } from 'react';
 import { useAuth } from '../../contexts/AuthContext';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
-import { Play, Trophy, Star } from 'lucide-react';
-import { api } from '../../lib/api';
+import { Award, Bug, Compass, Play, Shield, Sparkles, Star, Trophy } from 'lucide-react';
+import { api, type BadgeSummary } from '../../lib/api';
+
+const BADGE_ICONS = { sparkles: Sparkles, bug: Bug, shield: Shield, compass: Compass };
 
 interface RecommendedStep {
   type: 'theory' | 'quiz' | 'sandbox' | 'mission';
@@ -20,6 +22,8 @@ export default function Dashboard() {
   const [journeyComplete, setJourneyComplete] = useState(false);
   const [loadError, setLoadError] = useState(false);
   const [reloadKey, setReloadKey] = useState(0);
+  const [badges, setBadges] = useState<BadgeSummary[] | null>(null);
+  const [badgesError, setBadgesError] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -93,6 +97,22 @@ export default function Dashboard() {
     void loadNext();
     return () => { cancelled = true; };
   }, [user, i18n.language, t, reloadKey]);
+
+  useEffect(() => {
+    if (!user) return;
+    let cancelled = false;
+    api.getMyBadges()
+      .then((result) => {
+        if (cancelled) return;
+        setBadges(result);
+        setBadgesError(false);
+      })
+      .catch((err) => {
+        console.error(err);
+        if (!cancelled) setBadgesError(true);
+      });
+    return () => { cancelled = true; };
+  }, [user, i18n.language, reloadKey]);
 
   if (!user) return null;
 
@@ -197,6 +217,32 @@ export default function Dashboard() {
             </div>
           </div>
         </div>
+
+        <section aria-labelledby="badges-title" className="mt-12 glass-panel p-8 rounded-2xl">
+          <h2 id="badges-title" className="text-2xl font-bold text-textMain mb-6">{t('dashboard.badges_title')}</h2>
+          {badgesError ? (
+            <p role="alert" className="font-semibold text-red-700 dark:text-red-300">{t('dashboard.badges_error')}</p>
+          ) : badges === null ? (
+            <div className="animate-pulse h-6 bg-slate-200 dark:bg-slate-700 rounded w-1/2"></div>
+          ) : badges.length === 0 ? (
+            <p className="text-textMuted">{t('dashboard.badges_empty')}</p>
+          ) : (
+            <ul className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+              {badges.map((badge) => {
+                const Icon = BADGE_ICONS[badge.icon as keyof typeof BADGE_ICONS] ?? Award;
+                return (
+                  <li key={badge.id} className="flex items-start gap-3 rounded-xl border border-borderSubtle p-4">
+                    <Icon aria-hidden="true" className="h-7 w-7 shrink-0 text-primary-600 dark:text-primary-400" />
+                    <div>
+                      <p className="font-bold text-textMain">{badge.name}</p>
+                      <p className="text-sm text-textMuted">{badge.description}</p>
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </section>
       </div>
     </div>
   );

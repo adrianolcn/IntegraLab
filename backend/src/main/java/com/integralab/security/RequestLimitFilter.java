@@ -6,6 +6,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
+import org.springframework.web.util.UrlPathHelper;
 import java.io.IOException;
 import java.util.*;
 import java.time.Clock;
@@ -30,7 +31,8 @@ public class RequestLimitFilter extends OncePerRequestFilter {
         this.enabled = enabled; this.authLimit = authLimit; this.sandboxLimit = sandboxLimit; this.clock = clock;
     }
     @Override protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain chain) throws ServletException, IOException {
-        String path = request.getRequestURI();
+        // The raw URI keeps percent-encoding (/api/%61uth/login), while Spring MVC routes by the decoded path.
+        String path = UrlPathHelper.defaultInstance.getPathWithinApplication(request);
         boolean auth = path.startsWith("/api/auth/") || path.startsWith("/api/account/");
         boolean sandbox = path.equals("/api/sandbox/http/request");
         if (!enabled || !request.getMethod().equals("POST") || (!auth && !sandbox)) { chain.doFilter(request, response); return; }

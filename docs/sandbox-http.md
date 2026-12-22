@@ -20,6 +20,7 @@ Por operar apenas com dados locais simulados, a requisição de sandbox não pod
 | `GET /products/{id}` | `404` quando o produto não existe |
 | `POST /products` | Cria um produto de demonstração |
 | `GET /secure` | Simula autenticação Bearer Token |
+| Outro método em uma dessas rotas | `405` |
 | Outra rota | `404` |
 
 Para `POST /products`, envie um objeto JSON no body, o header `Content-Type: application/json` e o campo obrigatório `name`. O Sandbox retorna `415` quando o tipo de conteúdo não é JSON, `400` quando falta o body e `422` quando falta `name`.
