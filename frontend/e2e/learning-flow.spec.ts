@@ -271,7 +271,7 @@ test('dashboard lists earned badges and explains how to earn the first one', asy
   ] }));
   await page.reload();
   await expect(badges.getByRole('listitem')).toHaveCount(2);
-  await expect(badges.getByText('Primeira Requisição')).toBeVisible();
+  await expect(badges.getByText('Primeira Requisição', { exact: true })).toBeVisible();
 
   await page.route('**/api/badges/me', route => route.fulfill({ status: 503, json: {} }));
   await page.reload();
