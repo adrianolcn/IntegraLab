@@ -14,8 +14,9 @@ public class SandboxController {
     }
 
     @PostMapping("/request")
-    public ResponseEntity<SandboxHttpResponse> executeRequest(@RequestBody SandboxHttpRequest request) {
-        SandboxHttpResponse response = sandboxHttpService.processRequest(request);
+    public ResponseEntity<SandboxHttpResponse> executeRequest(@RequestBody SandboxHttpRequest request,
+            @RequestHeader(value = "Accept-Language", defaultValue = "pt-BR") String language) {
+        SandboxHttpResponse response = sandboxHttpService.processRequest(request, language);
         return ResponseEntity.ok(response);
     }
 }
