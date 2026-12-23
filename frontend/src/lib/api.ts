@@ -10,10 +10,8 @@ export interface HealthResponse {
 
 export interface MissionOption {
   id: string;
-  missionId: string;
   label: string;
   value: string;
-  isCorrect: boolean;
 }
 
 export interface TheoryLesson {
@@ -56,6 +54,12 @@ export interface TheoryProgress {
   quizTotal: number;
   quizPassed: boolean;
   sandboxUsedAt: string | null;
+}
+
+export interface QuizCheckResult {
+  correct: boolean;
+  correctIndex: number;
+  explanation: string;
 }
 
 export interface UserDto {
@@ -122,8 +126,6 @@ export interface GuidedStep {
   example?: string | null;
   commonMistake?: string | null;
   checkpointQuestion?: string | null;
-  checkpointAnswer?: string | null;
-  explanation?: string | null;
   orderIndex?: number;
 }
 
@@ -453,6 +455,15 @@ export const api = {
   async markLessonCompleted(lessonId: string): Promise<TheoryProgress> {
     const response = await apiFetch(`${API_BASE_URL}/api/theory-progress/lessons/${lessonId}/complete`, { method: 'POST', headers: getHeaders() });
     if (!response.ok) throw new Error('Failed to mark lesson completed');
+    return response.json();
+  },
+
+  async checkQuizAnswer(lessonId: string, questionIndex: number, answer: number): Promise<QuizCheckResult> {
+    const response = await apiFetch(`${API_BASE_URL}/api/lessons/${lessonId}/quiz/${questionIndex}/check`, {
+      method: 'POST',
+      headers: getHeaders(),
+      body: JSON.stringify({ answer }),
+    });
     return response.json();
   },
 

@@ -26,6 +26,7 @@
     "started": "Iniciada",
     "studied": "Estudada",
     "quizDone": "Quiz concluído",
+    "quizScore": "Você acertou {{score}} de {{total}} perguntas.",
     "sandboxUsed": "Sandbox testado",
     "markAsStudied": "Marcar como estudada",
     "lessonStudied": "Aula estudada",

@@ -1,5 +1,6 @@
 package com.integralab.missions.study;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.integralab.tracks.Mission;
 import jakarta.persistence.*;
 import java.time.LocalDateTime;
@@ -123,14 +124,18 @@ public class GuidedStep {
     public String getCheckpointQuestionEn() { return checkpointQuestionEn; }
     public void setCheckpointQuestionEn(String checkpointQuestionEn) { this.checkpointQuestionEn = checkpointQuestionEn; }
 
+    // The answer and its explanation are only returned by the checkpoint check endpoint.
+    @JsonIgnore
     public String getCheckpointAnswer() { return checkpointAnswer; }
     public void setCheckpointAnswer(String checkpointAnswer) { this.checkpointAnswer = checkpointAnswer; }
 
+    @JsonIgnore
     public String getExplanation() { 
         if (currentLocale != null && currentLocale.startsWith("en") && explanationEn != null && !explanationEn.trim().isEmpty()) { return explanationEn; }
         return explanation; 
     }
     public void setExplanation(String explanation) { this.explanation = explanation; }
+    @JsonIgnore
     public String getExplanationEn() { return explanationEn; }
     public void setExplanationEn(String explanationEn) { this.explanationEn = explanationEn; }
 

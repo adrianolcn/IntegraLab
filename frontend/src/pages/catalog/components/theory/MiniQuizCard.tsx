@@ -1,19 +1,17 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { api, type TheoryProgress } from '../../../../lib/api';
+import { api, type QuizCheckResult, type TheoryProgress } from '../../../../lib/api';
 import { useAuth } from '../../../../contexts/AuthContext';
 
 interface QuizQuestion {
   question: string;
   options: string[];
-  correctIndex: number;
-  explanation: string;
 }
 
 interface MiniQuizCardProps {
   quizJson: string;
-  lessonId?: string;
+  lessonId: string;
   progress?: TheoryProgress | null;
   setProgress?: (p: TheoryProgress) => void;
 }
@@ -22,7 +20,9 @@ export default function MiniQuizCard({ quizJson, lessonId, setProgress }: MiniQu
   const { t } = useTranslation();
   const { user } = useAuth();
   const [selectedAnswers, setSelectedAnswers] = useState<Record<number, number>>({});
-  const [showFeedback, setShowFeedback] = useState<Record<number, boolean>>({});
+  const [results, setResults] = useState<Record<number, QuizCheckResult>>({});
+  const [checking, setChecking] = useState<number | null>(null);
+  const [checkError, setCheckError] = useState<number | null>(null);
   const [saveState, setSaveState] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle');
 
   let questions: QuizQuestion[] = [];
@@ -37,32 +37,41 @@ export default function MiniQuizCard({ quizJson, lessonId, setProgress }: MiniQu
 
   const handleSelect = (qIndex: number, optIndex: number) => {
     setSelectedAnswers(prev => ({ ...prev, [qIndex]: optIndex }));
-    setShowFeedback(prev => ({ ...prev, [qIndex]: false }));
   };
 
-  const handleCheck = async (qIndex: number) => {
-    if (selectedAnswers[qIndex] !== undefined) {
-      const newFeedback = { ...showFeedback, [qIndex]: true };
-      setShowFeedback(newFeedback);
+  const saveResult = async () => {
+    if (!user) return;
 
-      // Check if finished
-      if (Object.keys(newFeedback).length === questions.length) {
-        if (!user || !lessonId) return;
-        
-        setSaveState('saving');
-        try {
-          const newP = await api.recordQuizResult(lessonId, questions.map((_, idx) => selectedAnswers[idx]));
-          if (setProgress) setProgress(newP);
-          setSaveState('saved');
-        } catch(e) {
-          setSaveState('error');
-          console.error("Failed to save quiz", e);
-        }
-      }
+    setSaveState('saving');
+    try {
+      const newP = await api.recordQuizResult(lessonId, questions.map((_, idx) => selectedAnswers[idx]));
+      if (setProgress) setProgress(newP);
+      setSaveState('saved');
+    } catch(e) {
+      setSaveState('error');
+      console.error("Failed to save quiz", e);
     }
   };
 
-  const isFinished = Object.keys(showFeedback).length === questions.length;
+  const handleCheck = async (qIndex: number) => {
+    if (selectedAnswers[qIndex] === undefined || checking !== null) return;
+
+    setChecking(qIndex);
+    setCheckError(null);
+    try {
+      const result = await api.checkQuizAnswer(lessonId, qIndex, selectedAnswers[qIndex]);
+      const newResults = { ...results, [qIndex]: result };
+      setResults(newResults);
+      if (Object.keys(newResults).length === questions.length) void saveResult();
+    } catch (e) {
+      setCheckError(qIndex);
+      console.error("Failed to check quiz answer", e);
+    } finally {
+      setChecking(null);
+    }
+  };
+
+  const isFinished = Object.keys(results).length === questions.length;
 
   return (
     <div className="mb-12">
@@ -73,8 +82,10 @@ export default function MiniQuizCard({ quizJson, lessonId, setProgress }: MiniQu
       <div className="space-y-6">
         {questions.map((q, qIndex) => {
           const isAnswered = selectedAnswers[qIndex] !== undefined;
-          const isShowingFeedback = showFeedback[qIndex];
-          const isCorrect = selectedAnswers[qIndex] === q.correctIndex;
+          const result = results[qIndex];
+          const isShowingFeedback = result !== undefined;
+          const isCorrect = result?.correct ?? false;
+          const isLocked = isShowingFeedback || checking === qIndex;
 
           return (
             <div key={qIndex} className="bg-white dark:bg-slate-800 rounded-2xl border border-borderSubtle p-6 shadow-sm">
@@ -85,7 +96,7 @@ export default function MiniQuizCard({ quizJson, lessonId, setProgress }: MiniQu
                   let btnClass = "w-full text-left p-3 rounded-lg border transition-all duration-200 text-sm ";
                   
                   if (isShowingFeedback) {
-                    if (optIndex === q.correctIndex) {
+                    if (optIndex === result.correctIndex) {
                       btnClass += "border-emerald-500 bg-emerald-50 dark:bg-emerald-900/20 text-emerald-800 dark:text-emerald-200";
                     } else if (isSelected && !isCorrect) {
                       btnClass += "border-rose-500 bg-rose-50 dark:bg-rose-900/20 text-rose-800 dark:text-rose-200";
@@ -103,8 +114,8 @@ export default function MiniQuizCard({ quizJson, lessonId, setProgress }: MiniQu
                   return (
                     <button
                       key={optIndex}
-                      onClick={() => !isShowingFeedback && handleSelect(qIndex, optIndex)}
-                      disabled={isShowingFeedback}
+                      onClick={() => !isLocked && handleSelect(qIndex, optIndex)}
+                      disabled={isLocked}
                       className={btnClass}
                     >
                       <div className="flex items-center">
@@ -118,10 +129,14 @@ export default function MiniQuizCard({ quizJson, lessonId, setProgress }: MiniQu
                 })}
               </div>
 
+              {checkError === qIndex && (
+                <p role="alert" className="mb-3 text-sm font-medium text-rose-700 dark:text-rose-300">{t('mission.check_error', 'Erro ao verificar. Tente novamente.')}</p>
+              )}
+
               {!isShowingFeedback ? (
                 <button
-                  onClick={() => handleCheck(qIndex)}
-                  disabled={!isAnswered}
+                  onClick={() => void handleCheck(qIndex)}
+                  disabled={!isAnswered || checking !== null}
                   className={`px-4 py-2 rounded-lg text-sm font-bold transition-colors ${isAnswered ? 'bg-primary-600 hover:bg-primary-700 text-white' : 'bg-slate-100 dark:bg-slate-700 text-slate-400 dark:text-slate-500 cursor-not-allowed'}`}
                 >
                   {t('lesson.checkAnswer', 'Verificar resposta')}
@@ -140,7 +155,7 @@ export default function MiniQuizCard({ quizJson, lessonId, setProgress }: MiniQu
                       <p className={`font-bold mb-1 ${isCorrect ? 'text-emerald-800 dark:text-emerald-300' : 'text-rose-800 dark:text-rose-300'}`}>
                         {isCorrect ? t('lesson.correct', 'Correto!') : t('lesson.incorrect', 'Ops, não é bem isso.')}
                       </p>
-                      <p className="text-sm text-textMain">{q.explanation}</p>
+                      <p className="text-sm text-textMain">{result.explanation}</p>
                     </div>
                   </div>
                 </div>
@@ -156,7 +171,7 @@ export default function MiniQuizCard({ quizJson, lessonId, setProgress }: MiniQu
             {t('theoryProgress.quizDone', 'Quiz concluído')}
           </h4>
           <p className="text-textMuted mb-4">
-            Você acertou {Object.keys(selectedAnswers).filter(k => selectedAnswers[Number(k)] === questions[Number(k)].correctIndex).length} de {questions.length} perguntas.
+            {t('theoryProgress.quizScore', { score: Object.values(results).filter(r => r.correct).length, total: questions.length })}
           </p>
           {user && saveState === 'saved' ? (
              <span className="inline-flex items-center text-sm font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-100 dark:bg-emerald-900/30 px-3 py-1.5 rounded-full">
@@ -166,7 +181,7 @@ export default function MiniQuizCard({ quizJson, lessonId, setProgress }: MiniQu
           ) : user ? (
             <div role={saveState === 'error' ? 'alert' : 'status'}>
               <p>{saveState === 'error' ? t('theoryProgress.saveError', 'Não foi possível salvar seu progresso.') : t('theoryProgress.saving', 'Salvando progresso...')}</p>
-              {saveState === 'error' && <button type="button" onClick={() => void handleCheck(questions.length - 1)} className="mt-3 rounded-lg bg-primary-600 px-4 py-2 font-bold text-white">{t('journey.retry', 'Tentar novamente')}</button>}
+              {saveState === 'error' && <button type="button" onClick={() => void saveResult()} className="mt-3 rounded-lg bg-primary-600 px-4 py-2 font-bold text-white">{t('journey.retry', 'Tentar novamente')}</button>}
             </div>
           ) : (
              <span className="inline-flex items-center text-sm text-slate-500 bg-slate-200 dark:bg-slate-700 px-3 py-1.5 rounded-full">

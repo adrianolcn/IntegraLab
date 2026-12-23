@@ -50,6 +50,9 @@ public class SecurityConfig {
                 .permitAll()
                 .requestMatchers(org.springframework.http.HttpMethod.GET, "/api/missions/*", "/api/lessons/**")
                 .permitAll()
+                // Lessons are public, so anonymous readers can also check their quiz answers.
+                .requestMatchers(org.springframework.http.HttpMethod.POST, "/api/lessons/*/quiz/*/check")
+                .permitAll()
                 .anyRequest()
                 .authenticated()
             )
