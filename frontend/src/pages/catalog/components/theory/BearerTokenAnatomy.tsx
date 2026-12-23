@@ -66,7 +66,7 @@ export default function BearerTokenAnatomy({ glossaryJson }: BearerTokenAnatomyP
             </div>
           ) : (
             <p className="text-slate-500 text-sm flex items-center justify-center h-full">
-              Passe o mouse ou clique nas partes do código acima.
+              {t('bearer.hint')}
             </p>
           )}
         </div>

@@ -13,8 +13,8 @@ export default function Landing() {
       <div className="absolute bottom-[-10%] right-[-10%] w-96 h-96 bg-indigo-600/30 rounded-full mix-blend-multiply dark:mix-blend-screen filter blur-[128px] opacity-70 animate-pulse" style={{ animationDelay: '2s' }}></div>
 
       <div className="max-w-7xl mx-auto relative z-10">
-        <div className="text-center mb-16 glass-panel-elevated p-12 rounded-3xl relative z-10">
-          <h1 className="text-6xl font-black tracking-tight mb-6">
+        <div className="text-center mb-16 glass-panel-elevated px-6 py-12 sm:p-12 rounded-3xl relative z-10">
+          <h1 className="text-5xl sm:text-6xl font-black tracking-tight mb-6">
             <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 dark:from-blue-400 dark:via-indigo-500 dark:to-purple-600 drop-shadow-sm">
               IntegraLab
             </span>

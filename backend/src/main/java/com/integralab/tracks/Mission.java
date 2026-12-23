@@ -53,8 +53,14 @@ public class Mission {
     @Column(name = "success_feedback", columnDefinition = "TEXT")
     private String successFeedback;
 
+    @Column(name = "success_feedback_en", columnDefinition = "TEXT")
+    private String successFeedbackEn;
+
     @Column(name = "error_feedback", columnDefinition = "TEXT")
     private String errorFeedback;
+
+    @Column(name = "error_feedback_en", columnDefinition = "TEXT")
+    private String errorFeedbackEn;
 
     @Enumerated(EnumType.STRING)
     @Column(name = "validation_strategy", nullable = false)
@@ -145,11 +151,21 @@ public class Mission {
     public void setExpectedAnswer(String expectedAnswer) { this.expectedAnswer = expectedAnswer; }
 
     @JsonIgnore
-    public String getSuccessFeedback() { return successFeedback; }
+    public String getSuccessFeedback() {
+        if (currentLocale != null && currentLocale.startsWith("en") && successFeedbackEn != null && !successFeedbackEn.isBlank()) {
+            return successFeedbackEn;
+        }
+        return successFeedback;
+    }
     public void setSuccessFeedback(String successFeedback) { this.successFeedback = successFeedback; }
 
     @JsonIgnore
-    public String getErrorFeedback() { return errorFeedback; }
+    public String getErrorFeedback() {
+        if (currentLocale != null && currentLocale.startsWith("en") && errorFeedbackEn != null && !errorFeedbackEn.isBlank()) {
+            return errorFeedbackEn;
+        }
+        return errorFeedback;
+    }
     public void setErrorFeedback(String errorFeedback) { this.errorFeedback = errorFeedback; }
 
     public ValidationStrategy getValidationStrategy() { return validationStrategy; }

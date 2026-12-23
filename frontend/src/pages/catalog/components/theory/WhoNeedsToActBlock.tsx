@@ -28,7 +28,7 @@ export default function WhoNeedsToActBlock({ glossaryJson }: WhoNeedsToActBlockP
             <ConceptText text={t('who.clientDesc', 'O {{Servidor}} está funcionando perfeitamente, mas se recusou a processar o seu {{Request}}. A culpa é da aplicação que disparou a chamada. Pode ser falta de {{Autenticação}}, um {{Endpoint}} digitado errado, ou um {{JSON}} quebrado.')} glossaryJson={glossaryJson} />
           </p>
           <div className="bg-white/60 dark:bg-black/20 rounded p-3 text-xs font-medium text-orange-900 dark:text-orange-200">
-            <strong>Ação:</strong> <ConceptText text={t('who.clientAction', 'O desenvolvedor do Frontend (ou app) deve investigar o {{Payload}} enviado.')} glossaryJson={glossaryJson} />
+            <strong>{t('who.actionLabel')}</strong> <ConceptText text={t('who.clientAction', 'O desenvolvedor do Frontend (ou app) deve investigar o {{Payload}} enviado.')} glossaryJson={glossaryJson} />
           </div>
         </div>
       </div>
@@ -51,7 +51,7 @@ export default function WhoNeedsToActBlock({ glossaryJson }: WhoNeedsToActBlockP
             <ConceptText text={t('who.serverDesc', 'O seu {{Request}} estava impecável. O problema ocorreu internamente no {{Servidor}}. Pode ser um bug não tratado, banco de dados fora do ar, ou timeout de processamento.')} glossaryJson={glossaryJson} />
           </p>
           <div className="bg-white/60 dark:bg-black/20 rounded p-3 text-xs font-medium text-rose-900 dark:text-rose-200">
-            <strong>Ação:</strong> <ConceptText text={t('who.serverAction', 'O desenvolvedor do Backend deve verificar os logs da aplicação. O {{Cliente}} só pode tentar novamente mais tarde.')} glossaryJson={glossaryJson} />
+            <strong>{t('who.actionLabel')}</strong> <ConceptText text={t('who.serverAction', 'O desenvolvedor do Backend deve verificar os logs da aplicação. O {{Cliente}} só pode tentar novamente mais tarde.')} glossaryJson={glossaryJson} />
           </div>
         </div>
       </div>

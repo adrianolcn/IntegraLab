@@ -185,7 +185,7 @@ export default function ContentTypeLab({ glossaryJson }: ContentTypeLabProps) {
       <div className="p-6 md:p-8 flex flex-col md:flex-row gap-8 items-start">
         <div className="flex-1 w-full bg-slate-900 rounded-lg p-4 font-mono text-sm shadow-inner overflow-x-auto relative">
           <span className="absolute top-0 right-0 bg-slate-800 text-slate-400 text-[10px] uppercase font-bold px-2 py-1 rounded-bl-lg">
-            Request do Cliente
+            {t('lab.clientRequest')}
           </span>
           <pre className="text-slate-300 mt-2">{active.request}</pre>
         </div>
@@ -199,7 +199,7 @@ export default function ContentTypeLab({ glossaryJson }: ContentTypeLabProps) {
         <div className="flex-1 w-full">
           <div className="bg-surface border border-borderSubtle rounded-lg p-5">
             <span className="block text-[10px] font-bold text-slate-500 uppercase tracking-widest mb-2">
-              Resultado do Servidor
+              {t('lab.serverResult')}
             </span>
             <div className={`font-mono text-2xl font-black mb-4 ${active.responseColor}`}>
               {active.responseCode}

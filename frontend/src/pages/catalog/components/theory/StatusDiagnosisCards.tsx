@@ -72,14 +72,14 @@ export default function StatusDiagnosisCards({ glossaryJson }: StatusDiagnosisCa
           
           <div className="flex-1 space-y-4">
             <div>
-              <span className="text-[10px] uppercase font-bold text-textMuted tracking-wider mb-1 block">Causa Provável</span>
+              <span className="text-[10px] uppercase font-bold text-textMuted tracking-wider mb-1 block">{t('diag.causeLabel')}</span>
               <p className="text-xs text-textMain/90 leading-relaxed">
                 <ConceptText text={s.cause} glossaryJson={glossaryJson} />
               </p>
             </div>
             
             <div className="pt-3 border-t border-borderSubtle">
-              <span className="text-[10px] uppercase font-bold text-textMuted tracking-wider mb-1 block">Quem resolve?</span>
+              <span className="text-[10px] uppercase font-bold text-textMuted tracking-wider mb-1 block">{t('diag.whoLabel')}</span>
               <p className="text-xs font-medium text-textMain bg-slate-50 dark:bg-slate-900/50 p-2 rounded border border-borderSubtle">
                 <ConceptText text={s.action} glossaryJson={glossaryJson} />
               </p>

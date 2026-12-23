@@ -679,7 +679,7 @@ export default function FlowViewer({ scenario }: FlowViewerProps) {
                 </p>
                 <div className="mt-3 break-words font-mono text-sm leading-relaxed text-slate-300">
                   <span className="mr-2 text-emerald-500">{'>'}</span>
-                  {focusedStep.logMessage || scenario.explanation || t('flow.didacticSummary', 'A requisição percorre as camadas até a resposta voltar para a interface.')}
+                  {focusedStep.logMessage || scenario.explanation || t('flow.narrationFallback', 'A requisição percorre as camadas até a resposta voltar para a interface.')}
                 </div>
               </div>
 

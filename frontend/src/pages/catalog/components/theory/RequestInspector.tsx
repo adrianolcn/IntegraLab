@@ -79,7 +79,7 @@ export default function RequestInspector({ glossaryJson }: RequestInspectorProps
               active === 'headers' ? 'bg-emerald-900/50 text-emerald-400' :
               'bg-indigo-900/50 text-indigo-400'
             }`}>
-              Analisando {active}
+              {t('ri.analyzing')} {active}
             </span>
             <p className="text-slate-300 text-sm leading-relaxed">
               <ConceptText text={hints[active]} glossaryJson={glossaryJson} />
@@ -90,7 +90,7 @@ export default function RequestInspector({ glossaryJson }: RequestInspectorProps
             <svg className="w-8 h-8 opacity-50 animate-pulse" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M15 15l-2 5L9 9l11 4-5 2zm0 0l5 5M7.188 2.239l.777 2.897M5.136 7.965l-2.898-.777M13.95 4.05l-2.122 2.122m-5.657 5.656l-2.12 2.122" />
             </svg>
-            <span className="text-sm font-medium">Passe o mouse no código para inspecionar</span>
+            <span className="text-sm font-medium">{t('ri.hint')}</span>
           </div>
         )}
       </div>

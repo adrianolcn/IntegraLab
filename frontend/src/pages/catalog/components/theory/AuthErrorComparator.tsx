@@ -21,14 +21,14 @@ export default function AuthErrorComparator({ glossaryJson }: AuthErrorComparato
           
           <div className="p-6 md:p-8 flex-1 flex flex-col gap-6">
             <div>
-              <span className="block text-xs font-bold uppercase text-textMuted mb-2">O que significa?</span>
+              <span className="block text-xs font-bold uppercase text-textMuted mb-2">{t('aec.meaning')}</span>
               <p className="text-textMain/90 text-sm leading-relaxed">
                 <ConceptText text={t('aec.401.desc', 'O {{Servidor}} não sabe quem você é. Falha de {{Autenticação}}.')} glossaryJson={glossaryJson} />
               </p>
             </div>
             
             <div className="bg-orange-50 dark:bg-orange-900/10 rounded-lg p-4 border border-orange-100 dark:border-orange-900/30">
-              <span className="block text-xs font-bold uppercase text-orange-800 dark:text-orange-400 mb-2">Causas Comuns</span>
+              <span className="block text-xs font-bold uppercase text-orange-800 dark:text-orange-400 mb-2">{t('aec.causes')}</span>
               <ul className="space-y-2 text-sm text-orange-900 dark:text-orange-200">
                 <li className="flex items-start gap-2">
                   <span className="text-orange-500 mt-0.5">•</span>
@@ -60,14 +60,14 @@ export default function AuthErrorComparator({ glossaryJson }: AuthErrorComparato
           
           <div className="p-6 md:p-8 flex-1 flex flex-col gap-6">
             <div>
-              <span className="block text-xs font-bold uppercase text-textMuted mb-2">O que significa?</span>
+              <span className="block text-xs font-bold uppercase text-textMuted mb-2">{t('aec.meaning')}</span>
               <p className="text-textMain/90 text-sm leading-relaxed">
                 <ConceptText text={t('aec.403.desc', 'O {{Servidor}} sabe quem você é, mas recusa seu acesso. Falha de {{Autorização}}.')} glossaryJson={glossaryJson} />
               </p>
             </div>
             
             <div className="bg-rose-50 dark:bg-rose-900/10 rounded-lg p-4 border border-rose-100 dark:border-rose-900/30">
-              <span className="block text-xs font-bold uppercase text-rose-800 dark:text-rose-400 mb-2">Causas Comuns</span>
+              <span className="block text-xs font-bold uppercase text-rose-800 dark:text-rose-400 mb-2">{t('aec.causes')}</span>
               <ul className="space-y-2 text-sm text-rose-900 dark:text-rose-200">
                 <li className="flex items-start gap-2">
                   <span className="text-rose-500 mt-0.5">•</span>

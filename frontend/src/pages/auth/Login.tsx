@@ -2,14 +2,8 @@ import { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
 import { api } from '../../lib/api';
+import { errorMessage } from '../../lib/errorMessage';
 import { useTranslation } from 'react-i18next';
-
-function getErrorMessage(error: unknown, fallback: string) {
-  if (error instanceof Error && error.message) {
-    return error.message;
-  }
-  return fallback;
-}
 
 export default function Login() {
   const { t } = useTranslation();
@@ -29,7 +23,7 @@ export default function Login() {
       login(response.token, response.user);
       navigate('/dashboard');
     } catch (err) {
-      setError(getErrorMessage(err, 'Erro ao fazer login'));
+      setError(errorMessage(err, t));
     } finally {
       setIsLoading(false);
     }
@@ -46,7 +40,7 @@ export default function Login() {
         <Link to="/forgot-password" className="mt-4 block text-center text-primary-600 underline">{t('account.forgot')}</Link>
         <form className="mt-8 space-y-6" onSubmit={handleSubmit}>
           {error && (
-            <div role="alert" className="bg-red-900/50 border border-red-500 text-red-200 px-4 py-3 rounded">
+            <div role="alert" className="bg-red-50 border border-red-300 text-red-800 dark:bg-red-900/50 dark:border-red-500 dark:text-red-200 px-4 py-3 rounded">
               {error}
             </div>
           )}

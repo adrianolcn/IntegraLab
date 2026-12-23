@@ -139,7 +139,7 @@ public class MissionAttemptService {
         response.setFeedback(attempt.getFeedback());
 
         if (isCorrect) {
-            response.setIdealAnswer(mission.getIdealAnswer() != null ? mission.getIdealAnswer() : expected);
+            response.setIdealAnswer(mission.getIdealAnswer() != null ? mission.getIdealAnswer() : describeExpected(missionId, expected, language));
             response.setWhatWasCorrect(List.of(isEn ? "You found the correct answer." : "Você encontrou a resposta certa."));
             response.setWhatWasWrong(Collections.emptyList());
         } else {
@@ -215,5 +215,17 @@ public class MissionAttemptService {
         response.setUserLevel(user.getLevel());
 
         return response;
+    }
+
+    /** Choice missions store the option's internal value; students should read its label instead. */
+    private String describeExpected(UUID missionId, String expected, String language) {
+        return optionRepository.findByMissionIdOrderByOrderIndexAsc(missionId).stream()
+                .filter(option -> option.getValue().equalsIgnoreCase(expected))
+                .findFirst()
+                .map(option -> {
+                    option.setLocale(language);
+                    return option.getLabel();
+                })
+                .orElse(expected);
     }
 }

@@ -52,7 +52,7 @@ export default function GlossaryList({ glossaryJson }: GlossaryListProps) {
                   <dd className="space-y-2 border-t border-borderSubtle pt-3">
                     {item.importance && (
                       <div className="text-xs">
-                        <span className="mr-1 font-bold text-slate-500 dark:text-slate-400">Por que importa?</span>
+                        <span className="mr-1 font-bold text-slate-500 dark:text-slate-400">{t('glossary.importance')}</span>
                         <span className="text-textMuted">{item.importance}</span>
                       </div>
                     )}

@@ -154,8 +154,8 @@ export default function LearningJourney() {
                         <p className="mt-2 text-sm leading-relaxed text-textMuted sm:text-base">{module.description}</p>
                         <p className="mt-3 text-sm text-textMuted">
                           {t('journey.step_count', { completed: completedSteps, total: totalSteps, defaultValue: `${completedSteps} de ${totalSteps} etapas concluídas` })}
-                          {' · '}{lessons.length} {t('journey.lessons', 'aulas')}
-                          {' · '}{missions.length} {t('journey.missions', 'missões')}
+                          {' · '}{lessons.length} {t('journey.lessons', { count: lessons.length })}
+                          {' · '}{missions.length} {t('journey.missions', { count: missions.length })}
                         </p>
                         {user && totalSteps > 0 && (
                           <div className="mt-3 h-2 overflow-hidden rounded-full bg-slate-200 dark:bg-slate-700" role="progressbar" aria-label={t('journey.module_progress', 'Progresso do módulo')} aria-valuemin={0} aria-valuemax={100} aria-valuenow={progressPercent}>

@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import {
   api,
+  ApiError,
   type CheckpointResultResponse,
   type GuidedStep,
   type Mission,
@@ -158,7 +159,7 @@ export default function MissionDetail() {
     } catch (err) {
       setFeedback({
         isCorrect: false,
-        text: getErrorMessage(err, t('mission.submit_error', 'Erro ao submeter resposta. Tente novamente.'))
+        text: err instanceof ApiError && err.status === 429 ? t('errors.rateLimited') : t('mission.submit_error', 'Erro ao submeter resposta. Tente novamente.')
       });
     } finally {
       setIsSubmitting(false);
@@ -198,7 +199,7 @@ export default function MissionDetail() {
             <svg className="w-10 h-10 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
           </div>
           <h2 className="text-2xl font-black text-textMain mb-2">{t('mission.locked_title', 'Missão Bloqueada')}</h2>
-          <p className="text-textMuted mb-8">{access.lockedReason}</p>
+          <p className="text-textMuted mb-8">{t('mission.locked_desc')}</p>
           <div className="space-y-3 flex flex-col">
             {access.previousMissionSlug && (
               <Link to={`/missions/${access.previousMissionSlug}`} className="bg-primary-600 hover:bg-primary-500 text-white font-bold py-3 px-4 rounded-xl transition-colors shadow-sm">
@@ -235,7 +236,7 @@ export default function MissionDetail() {
               {mission.xpReward} XP
             </span>
             <span className="text-xs font-bold text-primary-700 bg-primary-100 dark:text-primary-300 dark:bg-primary-900/20 px-3 py-1.5 rounded-full border border-primary-200 dark:border-primary-500/30">
-              {t('dashboard.level', 'NÍVEL')} {mission.difficulty}
+              {t('dashboard.level', 'NÍVEL')} {t(`difficulty.${mission.difficulty}`, mission.difficulty)}
             </span>
           </div>
         </div>
@@ -254,7 +255,7 @@ export default function MissionDetail() {
                       <svg className="w-5 h-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
                       {t('theoryProgress.recommendedBeforeMission', 'Recomendado antes da missão:')}
                    </h3>
-                   <p className="text-amber-700 dark:text-amber-300/80 text-sm">Estude a teoria deste módulo para entender melhor o que será praticado.</p>
+                   <p className="text-amber-700 dark:text-amber-300/80 text-sm">{t('mission.study_theory_hint')}</p>
                 </div>
                 <Link to={`/lessons/${relatedLesson.id}`} className="shrink-0 bg-amber-100 hover:bg-amber-200 dark:bg-amber-900/40 dark:hover:bg-amber-800/60 text-amber-800 dark:text-amber-300 px-5 py-2.5 rounded-xl font-bold text-sm transition-colors border border-amber-200 dark:border-amber-700/50">
                    {t('theoryProgress.studyTheory', 'Estudar Teoria')}
@@ -292,7 +293,7 @@ export default function MissionDetail() {
                       <p className="text-textMuted leading-relaxed mb-4">{currentStep.content}</p>
                       
                       {currentStep.example && (
-                        <div className="bg-slate-100 dark:bg-slate-950 p-4 rounded-lg font-mono text-sm text-primary-700 dark:text-primary-300 mb-4 border border-borderSubtle">
+                        <div className="bg-slate-100 dark:bg-slate-950 p-4 rounded-lg font-mono text-sm whitespace-pre-wrap break-words text-primary-700 dark:text-primary-300 mb-4 border border-borderSubtle">
                           {currentStep.example}
                         </div>
                       )}

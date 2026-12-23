@@ -30,7 +30,7 @@ export default function DebugChecklist({ glossaryJson }: DebugChecklistProps) {
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
           </svg>
         </div>
-        <h3 className="text-xl font-black text-textMain">Checklist de Investigação</h3>
+        <h3 className="text-xl font-black text-textMain">{t('chk.title')}</h3>
       </div>
       
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
