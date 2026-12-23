@@ -24,13 +24,14 @@ public class AuthService {
     }
 
     public AuthResponse register(RegisterRequest request) {
-        if (userRepository.existsByEmail(request.getEmail())) {
+        String email = UserRepository.normalizeEmail(request.getEmail());
+        if (userRepository.existsByNormalizedEmail(email)) {
             throw new IllegalArgumentException("Email is already registered");
         }
 
         User user = new User(
                 request.getName(),
-                request.getEmail(),
+                email,
                 passwordEncoder.encode(request.getPassword())
         );
 
@@ -45,11 +46,11 @@ public class AuthService {
     }
 
     public AuthResponse login(LoginRequest request) {
-        authenticationManager.authenticate(
+        var authentication = authenticationManager.authenticate(
                 new UsernamePasswordAuthenticationToken(request.getEmail(), request.getPassword())
         );
 
-        User user = userRepository.findByEmail(request.getEmail())
+        User user = userRepository.findByEmail(authentication.getName())
                 .orElseThrow(() -> new IllegalArgumentException("Invalid email or password"));
 
         org.springframework.security.core.userdetails.UserDetails userDetails = 
