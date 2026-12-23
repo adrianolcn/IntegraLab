@@ -1,6 +1,6 @@
 # Roadmap do IntegraLab
 
-Atualizado em 22/12/2026. A consolidação (#1–#9), o hardening (#11–#16) e os ajustes de layout (#17–#20) estão na `main`. A última rodada antes da versão 1.0 (#21 em diante) está descrita no [plano de entrega](release-plan.md); os [critérios de prontidão](production-readiness.md) listam o que conferir no ambiente publicado. A publicação em Vercel/Render/Neon continua pendente de conexão às contas.
+Atualizado em 22/12/2026. A consolidação (#1–#9), o hardening (#11–#16) e os ajustes de layout (#17–#20) estão na `main`. A última rodada antes da versão 1.0 (#21 em diante) está descrita no [plano de entrega](release-plan.md); os [critérios de prontidão](production-readiness.md) ficam para quando houver publicação. A versão 1.0 é a aplicação completa rodando localmente e validada no CI; hospedar é uma etapa futura e opcional, sem data.
 
 ## ✅ Concluído
 - **Infraestrutura Base**: Monorepo configurado, PostgreSQL via Docker, Flyway, CI com GitHub Actions.
@@ -27,10 +27,15 @@ Atualizado em 22/12/2026. A consolidação (#1–#9), o hardening (#11–#16) e 
 8. Atualização pontual de dependência vulnerável das ferramentas do frontend.
 9. Documentação da entrega, critérios de aceite e pendências de publicação.
 
-## Antes da publicação
+## Para fechar a versão 1.0
 
-- Integrar as PRs da versão 1.0 na ordem do [plano de entrega](release-plan.md).
+- Integrar as PRs do [plano de entrega](release-plan.md).
 - Conferir os workflows da `main` após a integração.
+
+## Publicação (etapa futura)
+
+Não faz parte da versão 1.0. Pode gerar custos, por isso depende de uma decisão do responsável pelo projeto.
+
 - Configurar Neon, Render e Vercel com credenciais e URLs reais.
 - Validar migrations, CORS, TLS, deep links e o fluxo completo no ambiente publicado.
 - Definir logs/monitoramento, responsáveis e backup/recuperação do banco.
@@ -41,7 +46,7 @@ Os arquivos de configuração de deploy estão versionados. Testes locais e CI n
 
 **Autenticação Avançada** está planejada: OAuth2, refresh tokens e cookies HTTP-only. Ainda não existe uma trilha correspondente nas migrations desta entrega.
 
-Critério de entrada: trilha HTTP consolidada e demonstração publicada validada. A nova trilha deve ter escopo próprio, aulas PT/EN, ConceptNotes, quizzes, missões e critérios de aceite antes da implementação.
+Critério de entrada: trilha HTTP consolidada e versão 1.0 integrada. A nova trilha deve ter escopo próprio, aulas PT/EN, ConceptNotes, quizzes, missões e critérios de aceite antes da implementação.
 
 ## 🚀 Próximos Passos (Futuro)
 - Integrações avançadas focadas em Webhooks e eventos do servidor.

@@ -6,9 +6,11 @@ Atualizado em 22/12/2026. As seções sobre #1–#9 abaixo são o registro de 05
 
 ## Versão 1.0
 
-Integrar na `main` com merge commit, uma por vez e nesta ordem:
+A versão 1.0 é a aplicação completa rodando localmente e validada no CI. Hospedagem não faz parte dela.
 
-| Ordem | PR | Escopo |
+Integrar na `main` com merge commit, uma por vez, deixando a revisão final por último:
+
+| Nº | PR | Escopo |
 |---|---|---|
 | 1 | [#21](https://github.com/adrianolcn/IntegraLab/pull/21) | Limite de requisições também em caminhos codificados |
 | 2 | [#22](https://github.com/adrianolcn/IntegraLab/pull/22) | Sandbox: rotas e produtos inexistentes respondem 404 |
@@ -19,19 +21,17 @@ Integrar na `main` com merge commit, uma por vez e nesta ordem:
 | 7 | [#27](https://github.com/adrianolcn/IntegraLab/pull/27) | Respostas e explicações entregues depois de o aluno responder |
 | 8 | [#28](https://github.com/adrianolcn/IntegraLab/pull/28) | Resposta uniforme na recuperação de senha |
 | 9 | [#29](https://github.com/adrianolcn/IntegraLab/pull/29) | E-mails sem distinção de maiúsculas (migration V29) |
-| 10 | Revisão final do fluxo do aluno | Legibilidade, conteúdo em inglês (migration V30) e esta documentação |
+| 10 | [#30](https://github.com/adrianolcn/IntegraLab/pull/30) | Revisão final do fluxo do aluno: legibilidade, conteúdo em inglês (migration V30) e esta documentação |
 
 A #29 precisa entrar antes da revisão final: o Flyway aplica as migrations em ordem e recusa uma V29 que apareça depois da V30.
 
-#27 muda juntos o contrato do quiz na API e a tela que o usa: publique backend e frontend da mesma versão.
-
-A ordem de publicação está em [deployment-vercel-render-neon.md](deployment-vercel-render-neon.md).
+A #27 muda juntos o contrato do quiz na API e a tela que o usa: rode backend e frontend da mesma versão.
 
 ## Estado da entrega anterior
 
 Os PRs #1 a #9 foram integrados à `main` em 05/12/2026, na ordem abaixo, com merge commits e checks aprovados antes de cada integração. O commit que concluiu a sequência é `6114203b2ca154e69b245f6c2c456af8e535da19`; seu conteúdo é idêntico ao da branch validada `delivery/09-release-plan`.
 
-As branches `delivery/*` organizaram o trabalho anterior de `platform/*` e as correções encontradas durante a validação. As branches originais foram preservadas. A publicação em produção continua pendente de acesso às contas de hospedagem e dos testes no ambiente publicado.
+As branches `delivery/*` organizaram o trabalho anterior de `platform/*` e as correções encontradas durante a validação. As branches originais foram preservadas. A publicação em produção não foi feita.
 
 Após os merges, [Frontend CI](https://github.com/adrianolcn/IntegraLab/actions/runs/47536631770) e [Learning Integration CI](https://github.com/adrianolcn/IntegraLab/actions/runs/47536631791) passaram na `main` em `6114203`. O [Backend CI](https://github.com/adrianolcn/IntegraLab/actions/runs/47536604213) passou em `db9d879`, último merge que alterou o backend.
 
@@ -95,12 +95,13 @@ Para backend e validações estáticas, seguir [contributing.md](contributing.md
 
 O teste real cria uma conta com e-mail único em `example.test`. Executar em banco descartável; a conta permanece ao terminar para permitir inspeção do resultado.
 
-## Publicação pendente
+## Publicação (etapa futura)
+
+Não é pendência da versão 1.0. A lista abaixo só vale se o responsável decidir hospedar o projeto, o que pode gerar custos.
 
 O [guia Vercel/Render/Neon](deployment-vercel-render-neon.md) descreve o provisionamento. Antes de publicar:
 
 - [x] Integrar as sequências #1–#9 e #11–#20 com checks aprovados.
-- [ ] Integrar as PRs da versão 1.0 com checks aprovados.
 - [ ] Provisionar Neon e configurar conexão JDBC com SSL e credenciais separadas.
 - [ ] Configurar Render com JWT exclusivo, banco, CORS e health check.
 - [ ] Configurar Vercel com raiz `frontend` e `VITE_API_BASE_URL` apontando ao backend.
@@ -110,7 +111,7 @@ O [guia Vercel/Render/Neon](deployment-vercel-render-neon.md) descreve o provisi
 
 Aceite: health check responde, cadastro/login funcionam, sete módulos carregam, aulas/ConceptNotes abrem, quiz e sandbox registram progresso, missão concede XP uma vez e novo login mantém o resultado.
 
-Uma conta real de demo e seus segredos devem ser configurados fora do Git. Autenticação Avançada entra no planejamento após este aceite.
+Uma conta real de demo e seus segredos devem ser configurados fora do Git. Autenticação Avançada não depende deste aceite.
 
 ### Acesso necessário para publicar
 
